@@ -1,111 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { hashPassword } from './auth.ts';
-
-export interface WholesaleUserRecord {
-  id: string;
-  name: string;
-  companyName: string;
-  email: string;
-  passwordHash: string;
-  whatsapp: string;
-  country: string;
-  vatId: string;
-  isWholesaleApproved: boolean;
-  createdAt: string;
-}
-
-export interface ProductSpecs {
-  lengthCm: string;
-  widthCm: string;
-  inserts: 'Cubic Zirconia' | 'Natural Pearl' | 'Enamel' | 'Crystal Glass' | 'None';
-  massGrams: number;
-  coating: string;
-  baseMetal: string;
-}
-
-export interface ProductRecord {
-  id: string;
-  sku: string;
-  title: string;
-  description: string;
-  category:
-    | 'Bracelets'
-    | 'Necklaces'
-    | 'Earrings'
-    | 'Rings'
-    | 'Charms'
-    | 'Ear Cuffs'
-    | 'Brooches'
-    | 'Anklets'
-    | "Men's Jewelry";
-  subCategory?: string;
-  brand: 'Intensity' | 'Bangles' | 'Ear Stack' | 'Prime Code' | 'Crystallic' | 'Dopamine' | 'Charm Bar';
-  material: '18K Gold-Plated Steel' | 'Uncoated Steel';
-  price: number;
-  originalPrice: number | null;
-  stockCount: number;
-  images: string[];
-  specs: ProductSpecs;
-  badges: Array<'Bestseller' | 'New' | 'Sale'>;
-  soldCount: number;
-  createdAt: string;
-}
-
-export interface OrderItemRecord {
-  productId: string;
-  sku: string;
-  title: string;
-  price: number;
-  quantity: number;
-  image: string;
-  category: string;
-  material: string;
-}
-
-export interface ShippingAddress {
-  companyName: string;
-  contactName: string;
-  street: string;
-  city: string;
-  postalCode: string;
-  country: string;
-  phone: string;
-  vatNumber: string;
-}
-
-export interface OrderRecord {
-  id: string;
-  userId: string;
-  orderNumber: string;
-  items: OrderItemRecord[];
-  shippingAddress: ShippingAddress;
-  shippingMethod: 'economy' | 'express';
-  subtotal: number;
-  shippingCost: number;
-  totalAmount: number;
-  status: 'Processing' | 'Packed & QA Verified' | 'Shipped' | 'Delivered';
-  trackingNumber: string;
-  createdAt: string;
-}
-
-export interface TradeInquiryRecord {
-  id: string;
-  name: string;
-  companyName: string;
-  email: string;
-  topic: string;
-  message: string;
-  createdAt: string;
-}
-
-interface DataStore {
-  users: WholesaleUserRecord[];
-  products: ProductRecord[];
-  orders: OrderRecord[];
-  inquiries: TradeInquiryRecord[];
-}
+import { hashPassword } from './auth.js';
 
 const IMG_HERO = '/src/assets/images/hero_gold_jewelry_editorial_1796478308385.jpg';
 const IMG_BANGLE = '/src/assets/images/product_cuff_bangle_gold_1796478312251.jpg';
@@ -117,11 +13,11 @@ const IMG_CHARM_MENS = '/src/assets/images/product_charms_mens_chain_17964783181
 const BASE_COATING = 'PVD 18K Real Gold (Waterproof, Hypoallergenic, Nickel-Free)';
 const BASE_METAL = '316L Surgical Stainless Steel';
 
-function createInitialSeedData(): DataStore {
+function createInitialSeedData() {
   const now = new Date().toISOString();
   const demoUserId = 'usr_elena_maison_lumiere';
 
-  const demoUser: WholesaleUserRecord = {
+  const demoUser = {
     id: demoUserId,
     name: 'Elena Rostova',
     companyName: 'Maison Lumière Boutique LLC',
@@ -134,7 +30,7 @@ function createInitialSeedData(): DataStore {
     createdAt: '2026-09-14T10:15:00.000Z',
   };
 
-  const products: ProductRecord[] = [
+  const products = [
     {
       id: 'prd_91545_0',
       sku: '91545-0',
@@ -488,7 +384,7 @@ function createInitialSeedData(): DataStore {
     },
   ];
 
-  const sampleItems: OrderItemRecord[] = [
+  const sampleItems = [
     {
       productId: products[0].id,
       sku: products[0].sku,
@@ -523,7 +419,7 @@ function createInitialSeedData(): DataStore {
 
   const sampleSubtotal = Number((12 * 6.4 + 15 * 5.5 + 10 * 4.8).toFixed(2));
 
-  const sampleOrder: OrderRecord = {
+  const sampleOrder = {
     id: 'ord_glz_894120_701',
     userId: demoUserId,
     orderNumber: 'GLZ-894120-701',
@@ -568,9 +464,9 @@ function createInitialSeedData(): DataStore {
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'glozzo-store.json');
 
-let memoryStore: DataStore | null = null;
+let memoryStore = null;
 
-function ensureStoreLoaded(): DataStore {
+function ensureStoreLoaded() {
   if (memoryStore) return memoryStore;
   try {
     if (!fs.existsSync(DATA_DIR)) {
@@ -578,7 +474,7 @@ function ensureStoreLoaded(): DataStore {
     }
     if (fs.existsSync(STORE_PATH)) {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
-      const parsed = JSON.parse(raw) as DataStore;
+      const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.products) && parsed.products.length > 0 && Array.isArray(parsed.users)) {
         memoryStore = parsed;
         return memoryStore;
@@ -592,7 +488,7 @@ function ensureStoreLoaded(): DataStore {
   return memoryStore;
 }
 
-export function persistStore(): void {
+export function persistStore() {
   if (!memoryStore) return;
   try {
     if (!fs.existsSync(DATA_DIR)) {
@@ -604,6 +500,6 @@ export function persistStore(): void {
   }
 }
 
-export function getStore(): DataStore {
+export function getStore() {
   return ensureStoreLoaded();
 }

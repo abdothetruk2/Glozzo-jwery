@@ -1,17 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Lock, LogOut, CheckCircle2, FileSpreadsheet } from 'lucide-react';
-import { apiDownloadBlob, apiRequest } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
-import JewelryImage from '../components/JewelryImage';
-import type { WholesaleOrder } from '../types';
+import { apiDownloadBlob, apiRequest } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import JewelryImage from '../components/JewelryImage.jsx';
 
-const Account: React.FC = () => {
+const Account = () => {
   const { user, isAuthenticated, openAuthModal, logout } = useAuth();
   const [searchParams] = useSearchParams();
-  const [orders, setOrders] = useState<WholesaleOrder[]>([]);
+  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [exportingOrderId, setExportingOrderId] = useState<string | null>(null);
+  const [exportingOrderId, setExportingOrderId] = useState(null);
   const [error, setError] = useState('');
 
   const orderSuccessNumber = searchParams.get('orderSuccess');
@@ -24,7 +23,7 @@ const Account: React.FC = () => {
     let active = true;
     setLoading(true);
     setError('');
-    apiRequest<WholesaleOrder[]>('/orders/my-orders')
+    apiRequest('/orders/my-orders')
       .then((data) => {
         if (active) setOrders(data || []);
       })
@@ -40,7 +39,7 @@ const Account: React.FC = () => {
     };
   }, [isAuthenticated]);
 
-  const handleExportShopifyCsv = async (orderId: string, orderNumber: string) => {
+  const handleExportShopifyCsv = async (orderId, orderNumber) => {
     setExportingOrderId(orderId);
     setError('');
     try {
@@ -81,7 +80,6 @@ const Account: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
-      {/* Header */}
       <div className="border-b border-[#E6E4DF] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-[#B89348] mb-1">Approved Wholesale Partner</p>
@@ -102,7 +100,6 @@ const Account: React.FC = () => {
         </button>
       </div>
 
-      {/* Order Confirmation Banner */}
       {orderSuccessNumber && (
         <div className="p-5 bg-[#F6F1E6] border border-[#B89348]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -126,14 +123,13 @@ const Account: React.FC = () => {
         </div>
       )}
 
-      {/* Orders List */}
       <section className="space-y-6">
         <div className="flex items-end justify-between">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111111]">Wholesale Order History</h2>
             <p className="text-xs text-[#5C5B57] mt-1">
-              Export any order directly into Shopify with pre-filled SKUs, descriptions, grams, inventory, and 3.5x retail
-              pricing.
+              Export any order directly into Shopify with pre-filled SKUs, descriptions, grams, inventory, and 3.5x
+              retail pricing.
             </p>
           </div>
           <Link
@@ -206,15 +202,16 @@ const Account: React.FC = () => {
                       className="bg-[#111111] hover:bg-[#B89348] text-white px-4 py-2.5 text-xs font-semibold tracking-wide transition-colors inline-flex items-center gap-2 self-start md:self-auto whitespace-nowrap disabled:opacity-50"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>
-                        {exportingOrderId === order.id ? 'Generating CSV...' : 'Download Shopify CSV'}
-                      </span>
+                      <span>{exportingOrderId === order.id ? 'Generating CSV...' : 'Download Shopify CSV'}</span>
                     </button>
                   </div>
 
                   <div className="p-6 divide-y divide-[#E6E4DF]">
                     {order.items.map((item) => (
-                      <div key={`${order.id}-${item.sku}`} className="py-3 first:pt-0 last:pb-0 flex items-center gap-4 text-xs">
+                      <div
+                        key={`${order.id}-${item.sku}`}
+                        className="py-3 first:pt-0 last:pb-0 flex items-center gap-4 text-xs"
+                      >
                         <Link
                           to={`/product/${encodeURIComponent(item.sku)}`}
                           className="w-14 h-14 shrink-0 bg-[#F7F6F3] border border-[#E6E4DF] overflow-hidden"
@@ -233,9 +230,7 @@ const Account: React.FC = () => {
                           </p>
                         </div>
                         <div className="text-right font-mono tabular-nums shrink-0">
-                          <p className="font-semibold text-[#111111]">
-                            ${(item.price * item.quantity).toFixed(2)}
-                          </p>
+                          <p className="font-semibold text-[#111111]">${(item.price * item.quantity).toFixed(2)}</p>
                           <p className="text-[#5C5B57]">
                             {item.quantity} × ${item.price.toFixed(2)}
                           </p>

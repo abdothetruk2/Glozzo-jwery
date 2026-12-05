@@ -1,14 +1,7 @@
 import React, { useState } from 'react';
 import { Gem } from 'lucide-react';
 
-interface JewelryImageProps {
-  src?: string;
-  alt: string;
-  className?: string;
-  loading?: 'lazy' | 'eager';
-}
-
-const JewelryImage: React.FC<JewelryImageProps> = ({
+const JewelryImage = ({
   src,
   alt,
   className = 'w-full h-full object-cover',

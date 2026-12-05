@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { X, Trash2, Plus, Minus, Truck, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
-import { useCart, MIN_WHOLESALE_ORDER } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
-import JewelryImage from './JewelryImage';
+import { useCart, MIN_WHOLESALE_ORDER } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import JewelryImage from './JewelryImage.jsx';
 
-const CartDrawer: React.FC = () => {
+const CartDrawer = () => {
   const {
     items,
     isCartOpen,
@@ -62,7 +62,6 @@ const CartDrawer: React.FC = () => {
           </button>
         </div>
 
-        {/* Wholesale threshold tracker */}
         <div className="bg-[#F7F6F3] px-6 py-4 border-b border-[#E6E4DF] space-y-3 text-xs">
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -119,7 +118,6 @@ const CartDrawer: React.FC = () => {
           </div>
         </div>
 
-        {/* Cart items */}
         <div className="flex-1 overflow-y-auto divide-y divide-[#E6E4DF] px-6">
           {!isAuthenticated ? (
             <div className="py-16 text-center space-y-4">
@@ -213,7 +211,6 @@ const CartDrawer: React.FC = () => {
           )}
         </div>
 
-        {/* Footer totals */}
         {isAuthenticated && items.length > 0 && (
           <div className="p-6 border-t border-[#E6E4DF] bg-white space-y-4">
             <div className="space-y-1.5 text-sm">

@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
-import { apiRequest, ApiError } from '../lib/api';
+import { apiRequest, ApiError } from '../lib/api.js';
 
-type InfoTab = 'business' | 'shipping' | 'warranty' | 'shopify' | 'contacts';
-
-const TABS: Array<{ id: InfoTab; label: string }> = [
+const TABS = [
   { id: 'business', label: 'Wholesale Terms' },
   { id: 'shipping', label: 'Worldwide Delivery' },
   { id: 'warranty', label: '180-Day Warranty' },
@@ -13,10 +11,10 @@ const TABS: Array<{ id: InfoTab; label: string }> = [
   { id: 'contacts', label: 'Contact Trade Desk' },
 ];
 
-const TradeInfo: React.FC = () => {
+const TradeInfo = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawTab = searchParams.get('tab') as InfoTab | null;
-  const activeTab: InfoTab = TABS.some((t) => t.id === rawTab) ? (rawTab as InfoTab) : 'business';
+  const rawTab = searchParams.get('tab');
+  const activeTab = TABS.some((t) => t.id === rawTab) ? rawTab : 'business';
 
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -24,18 +22,18 @@ const TradeInfo: React.FC = () => {
   const [topic, setTopic] = useState('Wholesale Account');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState(null);
 
-  const setTab = (tab: InfoTab) => {
+  const setTab = (tab) => {
     setSearchParams({ tab });
   };
 
-  const handleInquirySubmit = async (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await apiRequest<{ message: string }>('/inquiries', {
+      const res = await apiRequest('/inquiries', {
         method: 'POST',
         body: JSON.stringify({ name, companyName, email, topic, message }),
       });
@@ -63,7 +61,6 @@ const TradeInfo: React.FC = () => {
         </h1>
       </div>
 
-      {/* Interactive segmented tab controls */}
       <div className="flex flex-wrap gap-1 p-1 bg-[#F7F6F3] border border-[#E6E4DF]">
         {TABS.map((tab) => (
           <button
@@ -71,9 +68,7 @@ const TradeInfo: React.FC = () => {
             type="button"
             onClick={() => setTab(tab.id)}
             className={`px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-              activeTab === tab.id
-                ? 'bg-white text-[#111111] shadow-xs'
-                : 'text-[#5C5B57] hover:text-[#111111]'
+              activeTab === tab.id ? 'bg-white text-[#111111] shadow-xs' : 'text-[#5C5B57] hover:text-[#111111]'
             }`}
           >
             {tab.label}
@@ -81,7 +76,6 @@ const TradeInfo: React.FC = () => {
         ))}
       </div>
 
-      {/* Tab Content */}
       {activeTab === 'business' && (
         <div className="space-y-8 text-sm text-[#5C5B57] leading-relaxed">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -195,7 +189,10 @@ const TradeInfo: React.FC = () => {
           </p>
           <ol className="list-decimal pl-5 space-y-2">
             <li>Open your Shopify Admin and navigate to Products → Import.</li>
-            <li>Upload the downloaded <code className="font-mono text-xs text-[#111111]">shopify-import-GLZ-XXXX.csv</code> file.</li>
+            <li>
+              Upload the downloaded <code className="font-mono text-xs text-[#111111]">shopify-import-GLZ-XXXX.csv</code>{' '}
+              file.
+            </li>
             <li>
               Each SKU automatically populates its URL handle, HTML specifications list, exact unit weight in grams,
               purchased inventory quantity, wholesale cost per item, and a suggested 3.5x retail price.

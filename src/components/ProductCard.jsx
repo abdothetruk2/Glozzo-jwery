@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Plus, Minus } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
-import JewelryImage from './JewelryImage';
-import type { Product } from '../types';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
+import JewelryImage from './JewelryImage.jsx';
 
-interface ProductCardProps {
-  product: Product;
-}
-
-const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+const ProductCard = ({ product }) => {
   const { isAuthenticated, openAuthModal } = useAuth();
   const { getItemQuantity, updateQuantity } = useCart();
   const [hovered, setHovered] = useState(false);

@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ShoppingBag } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 
-const Header: React.FC = () => {
+const Header = () => {
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { totalUnits, subtotal, setIsCartOpen } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  const isActive = (path: string) =>
+  const isActive = (path) =>
     path === '/catalog'
       ? location.pathname.startsWith('/catalog') && !location.search.includes('tag=Bestseller')
       : location.pathname === path || `${location.pathname}${location.search}` === path;
@@ -18,7 +18,6 @@ const Header: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E6E4DF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           to="/"
           className="font-display text-2xl sm:text-[26px] font-semibold tracking-[0.24em] text-[#111111] whitespace-nowrap shrink-0"
@@ -26,7 +25,6 @@ const Header: React.FC = () => {
           GLOZZO
         </Link>
 
-        {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5C5B57]"
@@ -79,7 +77,6 @@ const Header: React.FC = () => {
           )}
         </nav>
 
-        {/* Zone 3: Single primary trade action + compact bag trigger */}
         <div className="flex items-center gap-4 shrink-0">
           <button
             type="button"
@@ -122,14 +119,9 @@ const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile navigation drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-[#E6E4DF] bg-white px-4 py-4 space-y-3 text-sm">
-          <Link
-            to="/catalog"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 font-medium text-[#111111]"
-          >
+          <Link to="/catalog" onClick={() => setMobileMenuOpen(false)} className="block py-2 font-medium text-[#111111]">
             Catalog
           </Link>
           <Link
@@ -146,11 +138,7 @@ const Header: React.FC = () => {
           >
             Men&apos;s Steel
           </Link>
-          <Link
-            to="/info"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 font-medium text-[#111111]"
-          >
+          <Link to="/info" onClick={() => setMobileMenuOpen(false)} className="block py-2 font-medium text-[#111111]">
             Trade Info &amp; Shopify CSV
           </Link>
           <div className="pt-2 border-t border-[#E6E4DF]">

@@ -1,41 +1,17 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from 'react';
-import { useAuth } from './AuthContext';
-import type { CartItem, Product } from '../types';
+import { useAuth } from './AuthContext.jsx';
 
 export const MIN_WHOLESALE_ORDER = 150;
 export const FREE_ECONOMY_THRESHOLD = 300;
 export const FREE_EXPRESS_THRESHOLD = 600;
 
-interface CartContextValue {
-  items: CartItem[];
-  isCartOpen: boolean;
-  setIsCartOpen: (open: boolean) => void;
-  getItemQuantity: (sku: string) => number;
-  updateQuantity: (product: Product | CartItem, newQty: number) => void;
-  removeItem: (sku: string) => void;
-  clearCart: () => void;
-  totalUnits: number;
-  totalSkus: number;
-  subtotal: number;
-  isMinOrderMet: boolean;
-  amountToMinOrder: number;
-  minOrderProgress: number;
-  economyFee: number;
-  amountToFreeEconomy: number;
-  economyProgress: number;
-  expressFee: number;
-  amountToFreeExpress: number;
-  expressProgress: number;
-}
+const CartContext = createContext(null);
 
-const CartContext = createContext<CartContextValue | null>(null);
-
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CartProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  // Clear wholesale bag on sign-out so gated pricing is never retained
   useEffect(() => {
     if (!isAuthenticated) {
       setItems([]);
@@ -43,14 +19,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isAuthenticated]);
 
   const getItemQuantity = useCallback(
-    (sku: string) => {
+    (sku) => {
       const found = items.find((i) => i.sku === sku);
       return found ? found.quantity : 0;
     },
     [items]
   );
 
-  const updateQuantity = useCallback((product: Product | CartItem, newQty: number) => {
+  const updateQuantity = useCallback((product, newQty) => {
     if (!product || typeof product.price !== 'number') return;
     const maxStock = product.stockCount ?? 999;
     const clampedQty = Math.min(Math.max(0, Math.floor(newQty)), maxStock);
@@ -65,19 +41,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updated[existingIndex] = {
           ...updated[existingIndex],
           quantity: clampedQty,
-          price: product.price!,
+          price: product.price,
           stockCount: maxStock,
         };
         return updated;
       }
 
-      const image = 'images' in product ? product.images[0] : product.image;
+      const image = Array.isArray(product.images) ? product.images[0] : product.image;
       return [
         ...prev,
         {
           sku: product.sku,
           title: product.title,
-          price: product.price!,
+          price: product.price,
           image,
           category: product.category,
           material: product.material,
@@ -88,7 +64,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, []);
 
-  const removeItem = useCallback((sku: string) => {
+  const removeItem = useCallback((sku) => {
     setItems((prev) => prev.filter((item) => item.sku !== sku));
   }, []);
 
@@ -147,7 +123,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
-export function useCart(): CartContextValue {
+export function useCart() {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error('useCart must be used within CartProvider');
   return ctx;

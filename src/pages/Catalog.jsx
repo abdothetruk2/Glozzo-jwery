@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { RotateCcw, Lock, Search, X } from 'lucide-react';
-import { apiRequest } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
-import ProductCard from '../components/ProductCard';
-import type { CatalogFacets, CatalogResponse, Product } from '../types';
+import { apiRequest } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import ProductCard from '../components/ProductCard.jsx';
 
-const EMPTY_FACETS: CatalogFacets = {
+const EMPTY_FACETS = {
   categories: [],
   brands: [],
   materials: [],
@@ -14,13 +13,13 @@ const EMPTY_FACETS: CatalogFacets = {
   badges: [],
 };
 
-const Catalog: React.FC = () => {
-  const { category: routeCategory } = useParams<{ category?: string }>();
+const Catalog = () => {
+  const { category: routeCategory } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, openAuthModal } = useAuth();
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [facets, setFacets] = useState<CatalogFacets>(EMPTY_FACETS);
+  const [products, setProducts] = useState([]);
+  const [facets, setFacets] = useState(EMPTY_FACETS);
   const [totalMatching, setTotalMatching] = useState(0);
   const [totalCatalogUnitsInStock, setTotalCatalogUnitsInStock] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -48,7 +47,7 @@ const Catalog: React.FC = () => {
     const params = new URLSearchParams(searchParams);
     if (decodedCategory) params.set('category', decodedCategory);
 
-    apiRequest<CatalogResponse>(`/products?${params.toString()}`)
+    apiRequest(`/products?${params.toString()}`)
       .then((data) => {
         if (!active) return;
         setProducts(data.products || []);
@@ -69,7 +68,7 @@ const Catalog: React.FC = () => {
     };
   }, [decodedCategory, searchParams, isAuthenticated]);
 
-  const toggleMultiParam = (key: string, value: string) => {
+  const toggleMultiParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
     const current = next.get(key)?.split(',').filter(Boolean) || [];
     const updated = current.includes(value) ? current.filter((i) => i !== value) : [...current, value];
@@ -78,7 +77,7 @@ const Catalog: React.FC = () => {
     setSearchParams(next);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  const handleSearchSubmit = (e) => {
     e.preventDefault();
     const next = new URLSearchParams(searchParams);
     if (searchInput.trim()) next.set('search', searchInput.trim());
@@ -101,7 +100,6 @@ const Catalog: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      {/* Header & Workspace Toolbar */}
       <div className="border-b border-[#E6E4DF] pb-6 mb-8 space-y-5">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -132,7 +130,6 @@ const Catalog: React.FC = () => {
           )}
         </div>
 
-        {/* Search & Sort Workspace Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
             <input
@@ -190,7 +187,6 @@ const Catalog: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Split: Faceted Filter Sidebar + Product Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <aside className="lg:col-span-3 space-y-6 text-xs">
           <div className="flex items-center justify-between border-b border-[#E6E4DF] pb-3">
@@ -207,7 +203,6 @@ const Catalog: React.FC = () => {
             )}
           </div>
 
-          {/* Categories */}
           <div>
             <h2 className="font-semibold text-[#111111] mb-2.5">Categories</h2>
             <ul className="space-y-1.5">
@@ -239,12 +234,14 @@ const Catalog: React.FC = () => {
             </ul>
           </div>
 
-          {/* Highlights / Tags */}
           <div className="border-t border-[#E6E4DF] pt-5">
             <h2 className="font-semibold text-[#111111] mb-2.5">Highlights</h2>
             <div className="space-y-2">
               {['Bestseller', 'New', 'Sale'].map((tag) => (
-                <label key={tag} className="flex items-center justify-between cursor-pointer text-[#5C5B57] hover:text-[#111111]">
+                <label
+                  key={tag}
+                  className="flex items-center justify-between cursor-pointer text-[#5C5B57] hover:text-[#111111]"
+                >
                   <span className="flex items-center gap-2">
                     <input
                       type="checkbox"
@@ -273,7 +270,6 @@ const Catalog: React.FC = () => {
             </div>
           </div>
 
-          {/* Collections */}
           <div className="border-t border-[#E6E4DF] pt-5">
             <h2 className="font-semibold text-[#111111] mb-2.5">Collections</h2>
             <div className="space-y-2">
@@ -297,7 +293,6 @@ const Catalog: React.FC = () => {
             </div>
           </div>
 
-          {/* Materials */}
           <div className="border-t border-[#E6E4DF] pt-5">
             <h2 className="font-semibold text-[#111111] mb-2.5">Material &amp; Finish</h2>
             <div className="space-y-2">
@@ -321,7 +316,6 @@ const Catalog: React.FC = () => {
             </div>
           </div>
 
-          {/* Inserts */}
           {facets.inserts.length > 0 && (
             <div className="border-t border-[#E6E4DF] pt-5">
               <h2 className="font-semibold text-[#111111] mb-2.5">Stone &amp; Inserts</h2>
@@ -348,7 +342,6 @@ const Catalog: React.FC = () => {
           )}
         </aside>
 
-        {/* Product Grid */}
         <div className="lg:col-span-9">
           {error && (
             <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 text-xs">

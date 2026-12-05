@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle, ArrowLeft } from 'lucide-react';
-import { apiRequest, ApiError } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
-import { useCart, MIN_WHOLESALE_ORDER } from '../context/CartContext';
-import JewelryImage from '../components/JewelryImage';
-import type { WholesaleOrder } from '../types';
+import { apiRequest, ApiError } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useCart, MIN_WHOLESALE_ORDER } from '../context/CartContext.jsx';
+import JewelryImage from '../components/JewelryImage.jsx';
 
-const Checkout: React.FC = () => {
+const Checkout = () => {
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { items, subtotal, totalUnits, isMinOrderMet, amountToMinOrder, economyFee, expressFee, clearCart } = useCart();
   const navigate = useNavigate();
 
-  const [shippingMethod, setShippingMethod] = useState<'economy' | 'express'>('economy');
+  const [shippingMethod, setShippingMethod] = useState('economy');
   const [formData, setFormData] = useState({
     companyName: user?.companyName || '',
     contactName: user?.name || '',
@@ -65,7 +64,7 @@ const Checkout: React.FC = () => {
   const activeShippingFee = shippingMethod === 'express' ? expressFee : economyFee;
   const finalTotal = Number((subtotal + activeShippingFee).toFixed(2));
 
-  const handleSubmitOrder = async (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -76,7 +75,7 @@ const Checkout: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const created = await apiRequest<WholesaleOrder>('/orders', {
+      const created = await apiRequest('/orders', {
         method: 'POST',
         body: JSON.stringify({
           items: items.map((i) => ({ sku: i.sku, quantity: i.quantity })),
@@ -114,8 +113,8 @@ const Checkout: React.FC = () => {
           <AlertCircle className="w-4 h-4 text-[#B89348] shrink-0" />
           <span>
             Your order subtotal is <strong className="font-mono">${subtotal.toFixed(2)}</strong>. Please add{' '}
-            <strong className="font-mono">${amountToMinOrder.toFixed(2)}</strong> more to meet the ${MIN_WHOLESALE_ORDER}{' '}
-            USD wholesale minimum.
+            <strong className="font-mono">${amountToMinOrder.toFixed(2)}</strong> more to meet the $
+            {MIN_WHOLESALE_ORDER} USD wholesale minimum.
           </span>
         </div>
       )}
@@ -128,7 +127,6 @@ const Checkout: React.FC = () => {
 
       <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-7 space-y-8">
-          {/* Commercial Shipping & Invoice Details */}
           <section className="border border-[#E6E4DF] p-6 space-y-5">
             <h2 className="text-sm font-semibold text-[#111111]">Commercial Delivery &amp; Invoice Details</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -231,7 +229,6 @@ const Checkout: React.FC = () => {
             </div>
           </section>
 
-          {/* Shipping Method Selection */}
           <section className="border border-[#E6E4DF] p-6 space-y-4">
             <h2 className="text-sm font-semibold text-[#111111]">Worldwide Shipping Method</h2>
             <div className="space-y-3 text-sm">
@@ -274,7 +271,9 @@ const Checkout: React.FC = () => {
                     className="mt-1 accent-[#111111]"
                   />
                   <span>
-                    <span className="block font-semibold text-[#111111]">DHL / UPS Priority Express (3–5 business days)</span>
+                    <span className="block font-semibold text-[#111111]">
+                      DHL / UPS Priority Express (3–5 business days)
+                    </span>
                     <span className="block text-xs text-[#5C5B57] mt-0.5">
                       Door-to-door courier with commercial customs invoice · Free on orders of $600 USD or more
                     </span>
@@ -288,7 +287,6 @@ const Checkout: React.FC = () => {
           </section>
         </div>
 
-        {/* Sticky Order Summary */}
         <aside className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="border border-[#E6E4DF] bg-[#F7F6F3] p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-[#E6E4DF] pb-3">

@@ -1,22 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Lock, Plus, Minus, ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { apiRequest } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
-import ProductCard from '../components/ProductCard';
-import JewelryImage from '../components/JewelryImage';
-import type { Product, ProductDetailResponse } from '../types';
+import { apiRequest } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
+import ProductCard from '../components/ProductCard.jsx';
+import JewelryImage from '../components/JewelryImage.jsx';
 
 const QUICK_QTY_PRESETS = [1, 5, 10, 25];
 
-const ProductDetail: React.FC = () => {
-  const { sku } = useParams<{ sku: string }>();
+const ProductDetail = () => {
+  const { sku } = useParams();
   const { isAuthenticated, openAuthModal } = useAuth();
   const { getItemQuantity, updateQuantity, setIsCartOpen } = useCart();
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [related, setRelated] = useState<Product[]>([]);
+  const [product, setProduct] = useState(null);
+  const [related, setRelated] = useState([]);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,7 +27,7 @@ const ProductDetail: React.FC = () => {
     setError('');
     setActiveImgIndex(0);
 
-    apiRequest<ProductDetailResponse>(`/products/${encodeURIComponent(sku)}`)
+    apiRequest(`/products/${encodeURIComponent(sku)}`)
       .then((data) => {
         if (!active) return;
         setProduct(data.product);
@@ -81,11 +80,10 @@ const ProductDetail: React.FC = () => {
 
   const qtyInCart = getItemQuantity(product.sku);
   const priceUnlocked = isAuthenticated && !product.priceGated && typeof product.price === 'number';
-  const suggestedRetail = priceUnlocked ? (product.price! * 3.5).toFixed(2) : null;
+  const suggestedRetail = priceUnlocked ? (product.price * 3.5).toFixed(2) : null;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs text-[#5C5B57] mb-8 flex items-center gap-1.5 flex-wrap">
         <Link to="/" className="hover:text-[#111111]">
           Home
@@ -102,7 +100,6 @@ const ProductDetail: React.FC = () => {
         <span className="font-mono text-[#111111]">SKU {product.sku}</span>
       </nav>
 
-      {/* Contiguous PDP Split: Sticky Gallery Left, Contiguous Purchase Module Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
           <div className="aspect-square bg-[#F7F6F3] border border-[#E6E4DF] overflow-hidden">
@@ -150,7 +147,6 @@ const ProductDetail: React.FC = () => {
             </h1>
           </div>
 
-          {/* Contiguous Purchase Module */}
           <div className="p-6 bg-[#F7F6F3] border border-[#E6E4DF] space-y-5">
             {!priceUnlocked ? (
               <div className="space-y-4">
@@ -176,7 +172,7 @@ const ProductDetail: React.FC = () => {
                   <div>
                     <div className="flex items-baseline gap-2.5">
                       <span className="font-mono text-3xl font-semibold text-[#111111] tabular-nums">
-                        ${product.price!.toFixed(2)}
+                        ${product.price.toFixed(2)}
                       </span>
                       {typeof product.originalPrice === 'number' && (
                         <span className="font-mono text-sm text-[#5C5B57] line-through tabular-nums">
@@ -186,13 +182,13 @@ const ProductDetail: React.FC = () => {
                       <span className="text-xs text-[#5C5B57]">USD / piece</span>
                     </div>
                     <p className="text-xs text-[#5C5B57] mt-1 tabular-nums">
-                      Suggested boutique MSRP (3.5x): <strong className="font-mono text-[#111111]">${suggestedRetail}</strong>
+                      Suggested boutique MSRP (3.5x):{' '}
+                      <strong className="font-mono text-[#111111]">${suggestedRetail}</strong>
                     </p>
                   </div>
                   <p className="text-xs text-[#5C5B57]">Zero SKU MOQ · $150 order min</p>
                 </div>
 
-                {/* Quick wholesale pack presets */}
                 <div>
                   <p className="text-xs text-[#5C5B57] mb-2">Quick set quantity</p>
                   <div className="flex flex-wrap gap-2">
@@ -252,7 +248,7 @@ const ProductDetail: React.FC = () => {
                       onClick={() => setIsCartOpen(true)}
                       className="flex-1 bg-[#111111] hover:bg-[#B89348] text-white py-3.5 px-5 text-xs font-semibold tracking-wide transition-colors font-mono tabular-nums"
                     >
-                      Open Order Bag (${(qtyInCart * product.price!).toFixed(2)})
+                      Open Order Bag (${(qtyInCart * product.price).toFixed(2)})
                     </button>
                   </div>
                 )}
@@ -260,13 +256,11 @@ const ProductDetail: React.FC = () => {
             )}
           </div>
 
-          {/* Description */}
           <div className="space-y-2">
             <h2 className="text-xs font-semibold text-[#111111]">Product Overview</h2>
             <p className="text-sm text-[#5C5B57] leading-relaxed">{product.description}</p>
           </div>
 
-          {/* Technical Specifications Table */}
           <div>
             <h2 className="text-xs font-semibold text-[#111111] mb-3">Technical Specifications</h2>
             <table className="w-full text-xs border-t border-[#E6E4DF]">
@@ -305,7 +299,6 @@ const ProductDetail: React.FC = () => {
         </div>
       </div>
 
-      {/* Related Wholesale Models */}
       {related.length > 0 && (
         <section className="mt-20 pt-12 border-t border-[#E6E4DF]">
           <div className="flex items-end justify-between mb-8">

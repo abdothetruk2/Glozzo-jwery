@@ -1,28 +1,18 @@
 import 'dotenv/config';
 import crypto from 'crypto';
+import http from 'http';
 import path from 'path';
 import fs from 'fs';
-import express, { type Request, type Response, type NextFunction } from 'express';
+import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { hashPassword, signAuthToken, verifyAuthToken, verifyPassword } from './server/auth.ts';
-import {
-  getStore,
-  persistStore,
-  type OrderItemRecord,
-  type OrderRecord,
-  type ProductRecord,
-  type WholesaleUserRecord,
-} from './server/store.ts';
-
-interface AuthenticatedRequest extends Request {
-  user?: WholesaleUserRecord;
-}
+import { hashPassword, signAuthToken, verifyAuthToken, verifyPassword } from './server/auth.js';
+import { getStore, persistStore } from './server/store.js';
 
 const MIN_WHOLESALE_ORDER_USD = 150;
 const FREE_ECONOMY_THRESHOLD = 300;
 const FREE_EXPRESS_THRESHOLD = 600;
 
-function extractBearerUser(req: Request): WholesaleUserRecord | undefined {
+function extractBearerUser(req) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) return undefined;
   const token = authHeader.slice(7).trim();
@@ -32,12 +22,12 @@ function extractBearerUser(req: Request): WholesaleUserRecord | undefined {
   return store.users.find((u) => u.id === payload.sub);
 }
 
-function optionalAuth(req: AuthenticatedRequest, _res: Response, next: NextFunction): void {
+function optionalAuth(req, _res, next) {
   req.user = extractBearerUser(req);
   next();
 }
 
-function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+function requireAuth(req, res, next) {
   const user = extractBearerUser(req);
   if (!user) {
     res.status(401).json({ message: 'Wholesale sign-in required to access this resource.' });
@@ -47,7 +37,7 @@ function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunctio
   next();
 }
 
-function toPublicUser(user: WholesaleUserRecord) {
+function toPublicUser(user) {
   return {
     id: user.id,
     name: user.name,
@@ -60,7 +50,7 @@ function toPublicUser(user: WholesaleUserRecord) {
   };
 }
 
-function sanitizeProductForCaller(product: ProductRecord, isAuthenticated: boolean) {
+function sanitizeProductForCaller(product, isAuthenticated) {
   if (!isAuthenticated) {
     const { price: _p, originalPrice: _op, ...publicFields } = product;
     return {
@@ -74,10 +64,9 @@ function sanitizeProductForCaller(product: ProductRecord, isAuthenticated: boole
   };
 }
 
-function escapeCsvCell(value: unknown): string {
+function escapeCsvCell(value) {
   if (value === null || value === undefined) return '""';
   let str = String(value);
-  // Neutralize spreadsheet formula injection characters
   if (/^[=+\-@\t\r]/.test(str)) {
     str = `'${str}`;
   }
@@ -124,7 +113,7 @@ async function startServer() {
       return;
     }
 
-    const newUser: WholesaleUserRecord = {
+    const newUser = {
       id: `usr_${crypto.randomBytes(6).toString('hex')}`,
       name,
       companyName,
@@ -165,14 +154,14 @@ async function startServer() {
     res.json({ ...toPublicUser(user), token });
   });
 
-  app.get('/api/auth/me', requireAuth, (req: AuthenticatedRequest, res) => {
-    res.json(toPublicUser(req.user!));
+  app.get('/api/auth/me', requireAuth, (req, res) => {
+    res.json(toPublicUser(req.user));
   });
 
   // ==========================================
   // PRODUCTS ROUTES (SERVER-SIDE PRICE GATING)
   // ==========================================
-  app.get('/api/products', optionalAuth, (req: AuthenticatedRequest, res) => {
+  app.get('/api/products', optionalAuth, (req, res) => {
     const store = getStore();
     const isAuthenticated = Boolean(req.user);
 
@@ -199,7 +188,7 @@ async function startServer() {
       if (brands.length > 0 && !brands.includes(product.brand)) return false;
       if (materials.length > 0 && !materials.includes(product.material)) return false;
       if (inserts.length > 0 && !inserts.includes(product.specs.inserts)) return false;
-      if (tags.length > 0 && !tags.some((t) => product.badges.includes(t as 'Bestseller' | 'New' | 'Sale'))) {
+      if (tags.length > 0 && !tags.some((t) => product.badges.includes(t))) {
         return false;
       }
       if (inStockOnly && product.stockCount <= 0) return false;
@@ -231,8 +220,8 @@ async function startServer() {
     const totalCatalogUnitsInStock = inStockProducts.reduce((sum, p) => sum + p.stockCount, 0);
     const totalCatalogSkusInStock = inStockProducts.length;
 
-    const countBy = (list: ProductRecord[], getKeys: (p: ProductRecord) => string[]) => {
-      const counts = new Map<string, number>();
+    const countBy = (list, getKeys) => {
+      const counts = new Map();
       for (const item of list) {
         for (const key of getKeys(item)) {
           counts.set(key, (counts.get(key) || 0) + 1);
@@ -243,9 +232,8 @@ async function startServer() {
         .sort((a, b) => a._id.localeCompare(b._id));
     };
 
-    const facetScope = category && category !== 'All'
-      ? allProducts.filter((p) => p.category === category)
-      : allProducts;
+    const facetScope =
+      category && category !== 'All' ? allProducts.filter((p) => p.category === category) : allProducts;
 
     res.json({
       products: pageItems.map((p) => sanitizeProductForCaller(p, isAuthenticated)),
@@ -265,7 +253,7 @@ async function startServer() {
     });
   });
 
-  app.get('/api/products/:sku', optionalAuth, (req: AuthenticatedRequest, res) => {
+  app.get('/api/products/:sku', optionalAuth, (req, res) => {
     const store = getStore();
     const isAuthenticated = Boolean(req.user);
     const product = store.products.find((p) => p.sku === req.params.sku);
@@ -288,7 +276,7 @@ async function startServer() {
   // ==========================================
   // ORDERS & SHOPIFY CSV ROUTES
   // ==========================================
-  app.post('/api/orders', requireAuth, (req: AuthenticatedRequest, res) => {
+  app.post('/api/orders', requireAuth, (req, res) => {
     const store = getStore();
     const body = req.body ?? {};
     const clientItems = Array.isArray(body.items) ? body.items : [];
@@ -324,8 +312,7 @@ async function startServer() {
       return;
     }
 
-    // Deduplicate and verify quantities
-    const qtyBySku = new Map<string, number>();
+    const qtyBySku = new Map();
     for (const item of clientItems) {
       const sku = typeof item?.sku === 'string' ? item.sku.trim() : '';
       const qty = Number(item?.quantity);
@@ -337,8 +324,8 @@ async function startServer() {
     }
 
     let calculatedSubtotal = 0;
-    const verifiedItems: OrderItemRecord[] = [];
-    const matchedProducts: Array<{ product: ProductRecord; qty: number }> = [];
+    const verifiedItems = [];
+    const matchedProducts = [];
 
     for (const [sku, qty] of qtyBySku.entries()) {
       const dbProduct = store.products.find((p) => p.sku === sku);
@@ -387,16 +374,15 @@ async function startServer() {
 
     const totalAmount = Number((calculatedSubtotal + shippingCost).toFixed(2));
 
-    // Apply stock deductions atomically
     for (const { product, qty } of matchedProducts) {
       product.stockCount -= qty;
       product.soldCount += qty;
     }
 
     const orderNumber = `GLZ-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
-    const newOrder: OrderRecord = {
+    const newOrder = {
       id: `ord_${crypto.randomBytes(6).toString('hex')}`,
-      userId: req.user!.id,
+      userId: req.user.id,
       orderNumber,
       items: verifiedItems,
       shippingAddress,
@@ -415,17 +401,17 @@ async function startServer() {
     res.status(201).json(newOrder);
   });
 
-  app.get('/api/orders/my-orders', requireAuth, (req: AuthenticatedRequest, res) => {
+  app.get('/api/orders/my-orders', requireAuth, (req, res) => {
     const store = getStore();
     const userOrders = store.orders
-      .filter((o) => o.userId === req.user!.id)
+      .filter((o) => o.userId === req.user.id)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     res.json(userOrders);
   });
 
-  app.get('/api/orders/:id/shopify-csv', requireAuth, (req: AuthenticatedRequest, res) => {
+  app.get('/api/orders/:id/shopify-csv', requireAuth, (req, res) => {
     const store = getStore();
-    const order = store.orders.find((o) => o.id === req.params.id && o.userId === req.user!.id);
+    const order = store.orders.find((o) => o.id === req.params.id && o.userId === req.user.id);
     if (!order) {
       res.status(404).json({ message: 'Wholesale order not found.' });
       return;
@@ -538,10 +524,14 @@ async function startServer() {
   // ==========================================
   const isProd = process.env.NODE_ENV === 'production';
   const distDir = path.resolve(process.cwd(), 'dist');
+  const httpServer = http.createServer(app);
 
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -558,8 +548,8 @@ async function startServer() {
   }
 
   const PORT = Number(process.env.PORT || 3000);
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`GLOZZO B2B Wholesale server listening on http://0.0.0.0:${PORT}`);
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`GLOZZO B2B Wholesale server listening on http://localhost:${PORT}`);
   });
 }
 

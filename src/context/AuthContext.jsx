@@ -1,46 +1,15 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { apiRequest, ApiError, setApiAuthToken } from '../lib/api';
-import type { WholesaleUser } from '../types';
+import { apiRequest, ApiError, setApiAuthToken } from '../lib/api.js';
 
-interface RegisterPayload {
-  name: string;
-  companyName: string;
-  email: string;
-  password: string;
-  whatsapp?: string;
-  country?: string;
-  vatId?: string;
-}
+const AuthContext = createContext(null);
 
-interface AuthResult {
-  success: boolean;
-  message?: string;
-}
-
-interface AuthContextValue {
-  user: WholesaleUser | null;
-  isAuthenticated: boolean;
-  isAuthModalOpen: boolean;
-  authModalTab: 'login' | 'register';
-  setAuthModalTab: (tab: 'login' | 'register') => void;
-  openAuthModal: (tab?: 'login' | 'register') => void;
-  closeAuthModal: () => void;
-  login: (email: string, password: string) => Promise<AuthResult>;
-  register: (payload: RegisterPayload) => Promise<AuthResult>;
-  demoWholesaleLogin: () => Promise<AuthResult>;
-  logout: () => void;
-  loading: boolean;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
-
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<WholesaleUser | null>(null);
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalTab, setAuthModalTab] = useState<'login' | 'register'>('login');
+  const [authModalTab, setAuthModalTab] = useState('login');
   const [loading, setLoading] = useState(false);
 
-  const openAuthModal = useCallback((tab: 'login' | 'register' = 'login') => {
+  const openAuthModal = useCallback((tab = 'login') => {
     setAuthModalTab(tab);
     setIsAuthModalOpen(true);
   }, []);
@@ -49,10 +18,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsAuthModalOpen(false);
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<AuthResult> => {
+  const login = useCallback(async (email, password) => {
     setLoading(true);
     try {
-      const data = await apiRequest<WholesaleUser & { token: string }>('/auth/login', {
+      const data = await apiRequest('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
@@ -68,10 +37,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const register = useCallback(async (payload: RegisterPayload): Promise<AuthResult> => {
+  const register = useCallback(async (payload) => {
     setLoading(true);
     try {
-      const data = await apiRequest<WholesaleUser & { token: string }>('/auth/register', {
+      const data = await apiRequest('/auth/register', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -87,7 +56,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const demoWholesaleLogin = useCallback(async (): Promise<AuthResult> => {
+  const demoWholesaleLogin = useCallback(async () => {
     return await login('buyer@glozzo.store', 'password123');
   }, [login]);
 
@@ -118,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
-export function useAuth(): AuthContextValue {
+export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;

@@ -2,18 +2,18 @@ import crypto from 'crypto';
 
 const EPHEMERAL_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
 
-function getSigningSecret(): string {
+function getSigningSecret() {
   return process.env.JWT_SECRET?.trim() || EPHEMERAL_FALLBACK_SECRET;
 }
 
-export function hashPassword(password: string): string {
+export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
   return `${salt}:${derived}`;
 }
 
-export function verifyPassword(password: string, storedHash: string): boolean {
-  const parts = storedHash.split(':');
+export function verifyPassword(password, storedHash) {
+  const parts = String(storedHash || '').split(':');
   if (parts.length !== 2) return false;
   const [salt, keyHex] = parts;
   const derived = crypto.scryptSync(password, salt, 64);
@@ -22,22 +22,15 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
-interface TokenPayload {
-  sub: string;
-  email: string;
-  iat: number;
-  exp: number;
-}
-
-function base64UrlEncode(input: string): string {
+function base64UrlEncode(input) {
   return Buffer.from(input, 'utf8').toString('base64url');
 }
 
-function base64UrlDecode(input: string): string {
+function base64UrlDecode(input) {
   return Buffer.from(input, 'base64url').toString('utf8');
 }
 
-export function signAuthToken(userId: string, email: string): string {
+export function signAuthToken(userId, email) {
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const now = Math.floor(Date.now() / 1000);
   const payload = base64UrlEncode(
@@ -45,8 +38,8 @@ export function signAuthToken(userId: string, email: string): string {
       sub: userId,
       email,
       iat: now,
-      exp: now + 60 * 60 * 24 * 30, // 30 days
-    } satisfies TokenPayload)
+      exp: now + 60 * 60 * 24 * 30,
+    })
   );
   const data = `${header}.${payload}`;
   const signature = crypto
@@ -56,8 +49,8 @@ export function signAuthToken(userId: string, email: string): string {
   return `${data}.${signature}`;
 }
 
-export function verifyAuthToken(token: string): TokenPayload | null {
-  const parts = token.split('.');
+export function verifyAuthToken(token) {
+  const parts = String(token || '').split('.');
   if (parts.length !== 3) return null;
   const [header, payload, signature] = parts;
   const data = `${header}.${payload}`;
@@ -73,7 +66,7 @@ export function verifyAuthToken(token: string): TokenPayload | null {
   }
 
   try {
-    const parsed = JSON.parse(base64UrlDecode(payload)) as TokenPayload;
+    const parsed = JSON.parse(base64UrlDecode(payload));
     if (!parsed.sub || typeof parsed.exp !== 'number') return null;
     if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
     return parsed;

@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Lock } from 'lucide-react';
-import { apiRequest } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
-import ProductCard from '../components/ProductCard';
-import JewelryImage from '../components/JewelryImage';
-import type { CatalogResponse, Product } from '../types';
+import { apiRequest } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import ProductCard from '../components/ProductCard.jsx';
+import JewelryImage from '../components/JewelryImage.jsx';
 
 const HERO_IMAGE = '/src/assets/images/hero_gold_jewelry_editorial_1796478308385.jpg';
 
@@ -32,17 +31,17 @@ const FEATURED_CATEGORIES = [
   },
 ];
 
-const Home: React.FC = () => {
+const Home = () => {
   const { isAuthenticated, openAuthModal } = useAuth();
-  const [bestsellers, setBestsellers] = useState<Product[]>([]);
-  const [totalUnitsInStock, setTotalUnitsInStock] = useState<number>(2153);
-  const [totalSkus, setTotalSkus] = useState<number>(14);
+  const [bestsellers, setBestsellers] = useState([]);
+  const [totalUnitsInStock, setTotalUnitsInStock] = useState(2153);
+  const [totalSkus, setTotalSkus] = useState(14);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    apiRequest<CatalogResponse>('/products?tag=Bestseller&limit=6')
+    apiRequest('/products?tag=Bestseller&limit=6')
       .then((data) => {
         if (!active) return;
         setBestsellers(data.products || []);
@@ -62,7 +61,6 @@ const Home: React.FC = () => {
 
   return (
     <div>
-      {/* Section 1: Storefront Split Hero + Full-Width Wholesale Terms Row */}
       <section className="bg-[#F7F6F3] border-b border-[#E6E4DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-12 lg:pt-16 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
@@ -122,7 +120,6 @@ const Home: React.FC = () => {
             </div>
           </div>
 
-          {/* Full-width 4-column B2B wholesale terms strip below the hero split */}
           <div className="mt-12 pt-8 border-t border-[#E6E4DF] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div>
               <p className="font-mono text-sm font-semibold text-[#111111] tabular-nums">18K PVD / 316L Steel</p>
@@ -152,7 +149,6 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 2: Featured Bestsellers Grid (3-column desktop) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -184,7 +180,6 @@ const Home: React.FC = () => {
         )}
       </section>
 
-      {/* Section 3: Categories & Materials Craftsmanship Story */}
       <section className="bg-[#F7F6F3] border-y border-[#E6E4DF] py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -227,7 +222,6 @@ const Home: React.FC = () => {
             ))}
           </div>
 
-          {/* Craftsmanship & Proof row */}
           <div className="mt-14 pt-12 border-t border-[#E6E4DF] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
               <p className="text-xs font-medium text-[#B89348] mb-2">Engineering &amp; Margin Clarity</p>

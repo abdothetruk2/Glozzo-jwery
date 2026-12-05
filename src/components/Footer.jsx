@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const COLLECTIONS = ['Intensity', 'Bangles', 'Ear Stack', 'Prime Code', 'Crystallic', 'Dopamine', 'Charm Bar'];
 
-const Footer: React.FC = () => {
+const Footer = () => {
   return (
     <footer className="bg-[#111111] text-white border-t border-[#262624] mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 md:grid-cols-12 gap-10 text-sm">

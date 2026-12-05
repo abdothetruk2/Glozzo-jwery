@@ -1,26 +1,22 @@
 // In-memory Bearer token holder (never persisted to localStorage or sessionStorage)
-let inMemoryToken: string | null = null;
+let inMemoryToken = null;
 
-export function setApiAuthToken(token: string | null): void {
+export function setApiAuthToken(token) {
   inMemoryToken = token;
 }
 
-export function getApiAuthToken(): string | null {
+export function getApiAuthToken() {
   return inMemoryToken;
 }
 
 export class ApiError extends Error {
-  status: number;
-  constructor(message: string, status: number) {
+  constructor(message, status) {
     super(message);
     this.status = status;
   }
 }
 
-export async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
+export async function apiRequest(path, options = {}) {
   const headers = new Headers(options.headers);
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
@@ -47,10 +43,10 @@ export async function apiRequest<T>(
     throw new ApiError(message, response.status);
   }
 
-  return (await response.json()) as T;
+  return await response.json();
 }
 
-export async function apiDownloadBlob(path: string): Promise<Blob> {
+export async function apiDownloadBlob(path) {
   const headers = new Headers();
   if (inMemoryToken) {
     headers.set('Authorization', `Bearer ${inMemoryToken}`);

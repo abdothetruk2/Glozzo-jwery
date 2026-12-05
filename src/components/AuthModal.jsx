@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { X, Lock, ArrowRight } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext.jsx';
 
-const AuthModal: React.FC = () => {
+const AuthModal = () => {
   const {
     isAuthModalOpen,
     closeAuthModal,
@@ -26,7 +26,7 @@ const AuthModal: React.FC = () => {
 
   if (!isAuthModalOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     if (!agreedToTerms) {
