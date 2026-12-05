@@ -1,0 +1,6 @@
+{
+  "name": "GLOZZO — Wholesale Stainless Steel Jewelry B2B",
+  "description": "Direct B2B wholesale portal for waterproof 18K PVD gold-plated 316L surgical stainless steel jewelry with gated trade pricing, zero SKU MOQ, and one-click Shopify CSV export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
