@@ -10,6 +10,30 @@ const IMG_EARRING = '/src/assets/images/product_earrings_teardrop_hoops_17964783
 const IMG_RING = '/src/assets/images/product_rings_signet_eternity_1796478312776.jpg';
 const IMG_CHARM_MENS = '/src/assets/images/product_charms_mens_chain_1796478318134.jpg';
 
+export const CATEGORY_DEFAULT_IMAGES = {
+  Bracelets: [IMG_BANGLE, IMG_HERO],
+  Necklaces: [IMG_NECKLACE, IMG_HERO],
+  Earrings: [IMG_EARRING, IMG_HERO],
+  Rings: [IMG_RING, IMG_HERO],
+  Charms: [IMG_CHARM_MENS, IMG_NECKLACE],
+  'Ear Cuffs': [IMG_CHARM_MENS, IMG_EARRING],
+  Brooches: [IMG_HERO, IMG_BANGLE],
+  Anklets: [IMG_NECKLACE, IMG_BANGLE],
+  "Men's Jewelry": [IMG_CHARM_MENS, IMG_RING],
+};
+
+export const DEFAULT_SITE_SETTINGS = {
+  siteName: 'GLOZZO',
+  pageTitle: 'GLOZZO — Wholesale Stainless Steel Jewelry B2B',
+  metaDescription:
+    'Direct B2B wholesale portal for waterproof 18K PVD gold-plated 316L surgical stainless steel jewelry with gated trade pricing and zero SKU MOQ.',
+  heroHeadline: 'Waterproof 18K PVD Gold & 316L Steel Jewelry for Retail Buyers.',
+  heroSubheadline:
+    'Minimalist European silhouettes engineered for independent boutiques and online stores. Vacuum-bonded 18K gold over surgical stainless steel, zero minimum quantity per SKU, and a $150 USD order minimum.',
+  contactEmail: 'b2b@glozzo.store',
+  contactWhatsapp: '+66 95 428 9100',
+};
+
 const BASE_COATING = 'PVD 18K Real Gold (Waterproof, Hypoallergenic, Nickel-Free)';
 const BASE_METAL = '316L Surgical Stainless Steel';
 
@@ -444,6 +468,11 @@ function createInitialSeedData() {
   };
 
   return {
+    siteSettings: { ...DEFAULT_SITE_SETTINGS },
+    adminAuth: {
+      passwordHash: null,
+      claimedAt: null,
+    },
     users: [demoUser],
     products,
     orders: [sampleOrder],
@@ -476,6 +505,14 @@ function ensureStoreLoaded() {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.products) && parsed.products.length > 0 && Array.isArray(parsed.users)) {
+        // Backfill newly added siteSettings & adminAuth on existing stores
+        parsed.siteSettings = {
+          ...DEFAULT_SITE_SETTINGS,
+          ...(parsed.siteSettings || {}),
+        };
+        if (!parsed.adminAuth || typeof parsed.adminAuth !== 'object') {
+          parsed.adminAuth = { passwordHash: null, claimedAt: null };
+        }
         memoryStore = parsed;
         return memoryStore;
       }

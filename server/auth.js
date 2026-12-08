@@ -22,6 +22,13 @@ export function verifyPassword(password, storedHash) {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
+export function safeComparePlaintext(input, expected) {
+  const a = Buffer.from(String(input || ''), 'utf8');
+  const b = Buffer.from(String(expected || ''), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 function base64UrlEncode(input) {
   return Buffer.from(input, 'utf8').toString('base64url');
 }
@@ -30,13 +37,14 @@ function base64UrlDecode(input) {
   return Buffer.from(input, 'base64url').toString('utf8');
 }
 
-export function signAuthToken(userId, email) {
+export function signAuthToken(userId, email, role = 'buyer') {
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const now = Math.floor(Date.now() / 1000);
   const payload = base64UrlEncode(
     JSON.stringify({
       sub: userId,
       email,
+      role,
       iat: now,
       exp: now + 60 * 60 * 24 * 30,
     })
