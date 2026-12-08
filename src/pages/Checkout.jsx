@@ -3,12 +3,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle, ArrowLeft } from 'lucide-react';
 import { apiRequest, ApiError } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useCart, MIN_WHOLESALE_ORDER } from '../context/CartContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 import JewelryImage from '../components/JewelryImage.jsx';
 
 const Checkout = () => {
   const { user, isAuthenticated, openAuthModal } = useAuth();
-  const { items, subtotal, totalUnits, isMinOrderMet, amountToMinOrder, economyFee, expressFee, clearCart } = useCart();
+  const {
+    items,
+    subtotal,
+    totalUnits,
+    minOrderUsd,
+    economyShippingFee,
+    freeEconomyThreshold,
+    expressShippingFee,
+    freeExpressThreshold,
+    isMinOrderMet,
+    amountToMinOrder,
+    economyFee,
+    expressFee,
+    clearCart,
+  } = useCart();
   const navigate = useNavigate();
 
   const [shippingMethod, setShippingMethod] = useState('economy');
@@ -49,7 +63,7 @@ const Checkout = () => {
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-5">
         <h1 className="font-display text-3xl font-semibold text-[#111111]">Your Wholesale Bag is Empty</h1>
         <p className="text-sm text-[#5C5B57]">
-          Add items totaling at least ${MIN_WHOLESALE_ORDER} USD to submit a wholesale order.
+          Add items totaling at least ${minOrderUsd.toFixed(0)} USD to submit a wholesale order.
         </p>
         <Link
           to="/catalog"
@@ -69,7 +83,7 @@ const Checkout = () => {
     setError('');
 
     if (!isMinOrderMet) {
-      setError(`Minimum wholesale order is $${MIN_WHOLESALE_ORDER}.00 USD. Add $${amountToMinOrder.toFixed(2)} more.`);
+      setError(`Minimum wholesale order is $${minOrderUsd.toFixed(2)} USD. Add $${amountToMinOrder.toFixed(2)} more.`);
       return;
     }
 
@@ -114,7 +128,7 @@ const Checkout = () => {
           <span>
             Your order subtotal is <strong className="font-mono">${subtotal.toFixed(2)}</strong>. Please add{' '}
             <strong className="font-mono">${amountToMinOrder.toFixed(2)}</strong> more to meet the $
-            {MIN_WHOLESALE_ORDER} USD wholesale minimum.
+            {minOrderUsd.toFixed(0)} USD wholesale minimum.
           </span>
         </div>
       )}
@@ -248,12 +262,12 @@ const Checkout = () => {
                   <span>
                     <span className="block font-semibold text-[#111111]">Economy Air Mail (7–14 business days)</span>
                     <span className="block text-xs text-[#5C5B57] mt-0.5">
-                      Tracked worldwide dispatch · Free on orders of $300 USD or more
+                      Tracked worldwide dispatch · Free on orders of ${freeEconomyThreshold.toFixed(0)} USD or more
                     </span>
                   </span>
                 </span>
                 <span className="font-mono font-semibold text-[#111111] tabular-nums whitespace-nowrap">
-                  {economyFee === 0 ? 'Free' : '$9.00'}
+                  {economyFee === 0 ? 'Free' : `$${economyShippingFee.toFixed(2)}`}
                 </span>
               </label>
 
@@ -275,12 +289,13 @@ const Checkout = () => {
                       DHL / UPS Priority Express (3–5 business days)
                     </span>
                     <span className="block text-xs text-[#5C5B57] mt-0.5">
-                      Door-to-door courier with commercial customs invoice · Free on orders of $600 USD or more
+                      Door-to-door courier with commercial customs invoice · Free on orders of $
+                      {freeExpressThreshold.toFixed(0)} USD or more
                     </span>
                   </span>
                 </span>
                 <span className="font-mono font-semibold text-[#111111] tabular-nums whitespace-nowrap">
-                  {expressFee === 0 ? 'Free' : '$29.00'}
+                  {expressFee === 0 ? 'Free' : `$${expressShippingFee.toFixed(2)}`}
                 </span>
               </label>
             </div>
@@ -339,7 +354,8 @@ const Checkout = () => {
             </button>
 
             <p className="text-[11px] text-[#5C5B57] leading-relaxed">
-              Every confirmed order unlocks instant 1-Click Shopify CSV download in your Account dashboard.
+              Every confirmed wholesale order undergoes 3-stage QA inspection before dispatch, with live status and
+              tracking visible in your Account portal.
             </p>
           </div>
         </aside>

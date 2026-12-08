@@ -161,7 +161,7 @@ function parseNumeric(value, fallback = NaN) {
 function isSafeImageUrl(url) {
   const trimmed = String(url || '').trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith('/src/assets/')) return true;
+  if (trimmed.startsWith('/src/assets/') || trimmed.startsWith('/uploads/')) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -220,14 +220,16 @@ function matchInserts(raw) {
 
 function parseBadges(raw) {
   if (Array.isArray(raw)) {
-    return raw.map((b) => String(b).trim()).filter((b) => ALLOWED_BADGES.includes(b));
+    return raw
+      .map((b) => String(b || '').trim().slice(0, 32))
+      .filter(Boolean);
   }
   const str = String(raw || '').trim();
   if (!str) return [];
   return str
     .split(/[,;|/]/)
     .map((s) => s.trim())
-    .map((s) => ALLOWED_BADGES.find((b) => b.toLowerCase() === s.toLowerCase()))
+    .map((s) => ALLOWED_BADGES.find((b) => b.toLowerCase() === s.toLowerCase()) || s.slice(0, 32))
     .filter(Boolean);
 }
 

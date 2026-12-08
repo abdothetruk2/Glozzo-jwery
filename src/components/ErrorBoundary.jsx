@@ -38,7 +38,7 @@ class ErrorBoundary extends React.Component {
           <div className="max-w-md w-full bg-white border border-[#E6E4DF] p-8 space-y-5">
             <div className="flex items-center gap-2 text-[#B89348]">
               <AlertCircle className="w-5 h-5 shrink-0" />
-              <span className="text-xs font-semibold tracking-wide">GLOZZO Wholesale Portal</span>
+              <span className="text-xs font-semibold tracking-wide">B2B Wholesale Portal</span>
             </div>
 
             <div className="space-y-2">

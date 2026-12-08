@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { X, Trash2, Plus, Minus, Truck, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
-import { useCart, MIN_WHOLESALE_ORDER } from '../context/CartContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 import JewelryImage from './JewelryImage.jsx';
 
 const CartDrawer = () => {
@@ -15,6 +16,11 @@ const CartDrawer = () => {
     totalUnits,
     totalSkus,
     subtotal,
+    minOrderUsd,
+    economyShippingFee,
+    freeEconomyThreshold,
+    expressShippingFee,
+    freeExpressThreshold,
     isMinOrderMet,
     amountToMinOrder,
     minOrderProgress,
@@ -24,9 +30,12 @@ const CartDrawer = () => {
   } = useCart();
 
   const { isAuthenticated, openAuthModal } = useAuth();
+  const { settings } = useSiteSettings();
   const navigate = useNavigate();
 
   if (!isCartOpen) return null;
+
+  const canBrowseBag = isAuthenticated || !settings.requireLoginForPrices;
 
   const handleProceedToCheckout = () => {
     setIsCartOpen(false);
@@ -67,25 +76,25 @@ const CartDrawer = () => {
             <div className="flex items-center justify-between gap-2 mb-1.5">
               {!isMinOrderMet ? (
                 <span className="font-medium text-[#111111] flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 text-[#B89348] shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-brand-accent shrink-0" />
                   <span>
                     Add <strong className="font-mono tabular-nums">${amountToMinOrder.toFixed(2)}</strong> to reach $
-                    {MIN_WHOLESALE_ORDER} minimum
+                    {minOrderUsd.toFixed(0)} minimum
                   </span>
                 </span>
               ) : (
                 <span className="font-semibold text-emerald-800 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>$150 wholesale minimum reached</span>
+                  <span>${minOrderUsd.toFixed(0)} wholesale minimum reached</span>
                 </span>
               )}
               <span className="font-mono font-semibold text-[#111111] tabular-nums shrink-0">
-                ${subtotal.toFixed(2)} / $150
+                ${subtotal.toFixed(2)} / ${minOrderUsd.toFixed(0)}
               </span>
             </div>
             <div className="w-full h-1.5 bg-[#E6E4DF] overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${isMinOrderMet ? 'bg-emerald-700' : 'bg-[#B89348]'}`}
+                className={`h-full transition-all duration-300 ${isMinOrderMet ? 'bg-emerald-700' : 'bg-brand-accent'}`}
                 style={{ width: `${minOrderProgress}%` }}
               />
             </div>
@@ -96,9 +105,9 @@ const CartDrawer = () => {
               <Truck className="w-3.5 h-3.5 text-[#111111] shrink-0" />
               {amountToFreeEconomy > 0 ? (
                 <span>
-                  Economy Air ($9):{' '}
+                  Economy Air (${economyShippingFee}):{' '}
                   <strong className="font-mono text-[#111111] tabular-nums">${amountToFreeEconomy.toFixed(2)}</strong>{' '}
-                  away from free ($300+)
+                  away from free (${freeEconomyThreshold}+)
                 </span>
               ) : (
                 <span className="font-semibold text-emerald-800">Free Economy Air shipping unlocked</span>
@@ -107,9 +116,9 @@ const CartDrawer = () => {
             <div className="pl-5">
               {amountToFreeExpress > 0 ? (
                 <span>
-                  DHL/UPS Express ($29):{' '}
+                  DHL/UPS Express (${expressShippingFee}):{' '}
                   <strong className="font-mono text-[#111111] tabular-nums">${amountToFreeExpress.toFixed(2)}</strong>{' '}
-                  away from free ($600+)
+                  away from free (${freeExpressThreshold}+)
                 </span>
               ) : (
                 <span className="font-semibold text-emerald-800">Free DHL/UPS Express shipping unlocked</span>
@@ -119,7 +128,7 @@ const CartDrawer = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto divide-y divide-[#E6E4DF] px-6">
-          {!isAuthenticated ? (
+          {!canBrowseBag ? (
             <div className="py-16 text-center space-y-4">
               <p className="text-sm text-[#5C5B57]">
                 Sign in with your wholesale trade account to unlock unit prices and build an order.
@@ -130,7 +139,7 @@ const CartDrawer = () => {
                   setIsCartOpen(false);
                   openAuthModal('login');
                 }}
-                className="inline-block bg-[#111111] hover:bg-[#B89348] text-white px-6 py-3 text-xs font-semibold tracking-wide transition-colors"
+                className="inline-block bg-[#111111] hover-bg-brand-accent text-white px-6 py-3 text-xs font-semibold tracking-wide transition-colors"
               >
                 Sign In to Wholesale Portal
               </button>
@@ -141,7 +150,7 @@ const CartDrawer = () => {
               <Link
                 to="/catalog"
                 onClick={() => setIsCartOpen(false)}
-                className="inline-block bg-[#111111] hover:bg-[#B89348] text-white px-6 py-3 text-xs font-semibold tracking-wide transition-colors"
+                className="inline-block bg-[#111111] hover-bg-brand-accent text-white px-6 py-3 text-xs font-semibold tracking-wide transition-colors"
               >
                 Browse Wholesale Catalog
               </Link>
@@ -171,7 +180,7 @@ const CartDrawer = () => {
                   <Link
                     to={`/product/${encodeURIComponent(item.sku)}`}
                     onClick={() => setIsCartOpen(false)}
-                    className="block text-xs font-semibold text-[#111111] line-clamp-1 hover:text-[#B89348] transition-colors mt-0.5"
+                    className="block text-xs font-semibold text-[#111111] line-clamp-1 hover-text-brand-accent transition-colors mt-0.5"
                   >
                     {item.title}
                   </Link>
@@ -211,7 +220,7 @@ const CartDrawer = () => {
           )}
         </div>
 
-        {isAuthenticated && items.length > 0 && (
+        {canBrowseBag && items.length > 0 && (
           <div className="p-6 border-t border-[#E6E4DF] bg-white space-y-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-[#5C5B57]">
@@ -233,14 +242,16 @@ const CartDrawer = () => {
               disabled={!isMinOrderMet}
               className={`w-full py-3.5 px-4 text-xs font-semibold tracking-wide flex items-center justify-center gap-2 transition-colors ${
                 isMinOrderMet
-                  ? 'bg-[#111111] hover:bg-[#B89348] text-white'
+                  ? 'bg-[#111111] hover-bg-brand-accent text-white'
                   : 'bg-[#E6E4DF] text-[#5C5B57] cursor-not-allowed'
               }`}
             >
               <span>
-                {isMinOrderMet
-                  ? 'Proceed to Wholesale Checkout'
-                  : `Add $${amountToMinOrder.toFixed(2)} more ($150 minimum)`}
+                {!isMinOrderMet
+                  ? `Add $${amountToMinOrder.toFixed(2)} more ($${minOrderUsd.toFixed(0)} minimum)`
+                  : isAuthenticated
+                    ? 'Proceed to Wholesale Checkout'
+                    : 'Sign In to Complete Order'}
               </span>
               {isMinOrderMet && <ArrowRight className="w-4 h-4" />}
             </button>

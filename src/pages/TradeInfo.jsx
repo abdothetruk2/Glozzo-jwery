@@ -2,16 +2,17 @@ import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { apiRequest, ApiError } from '../lib/api.js';
+import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 
 const TABS = [
   { id: 'business', label: 'Wholesale Terms' },
   { id: 'shipping', label: 'Worldwide Delivery' },
   { id: 'warranty', label: '180-Day Warranty' },
-  { id: 'shopify', label: 'Shopify CSV Import' },
   { id: 'contacts', label: 'Contact Trade Desk' },
 ];
 
 const TradeInfo = () => {
+  const { settings } = useSiteSettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
   const activeTab = TABS.some((t) => t.id === rawTab) ? rawTab : 'business';
@@ -23,6 +24,13 @@ const TradeInfo = () => {
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  const tradePages = settings.tradePages || {};
+  const termsBlocks = Array.isArray(tradePages.termsBlocks) ? tradePages.termsBlocks : [];
+  const warrantyParagraphs = String(tradePages.warrantyBody || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   const setTab = (tab) => {
     setSearchParams({ tab });
@@ -55,9 +63,9 @@ const TradeInfo = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-10">
       <div className="border-b border-[#E6E4DF] pb-6">
-        <p className="text-xs font-medium text-[#B89348] mb-1">B2B Operations &amp; Documentation</p>
+        <p className="text-xs font-medium text-brand-accent mb-1">B2B Operations &amp; Documentation</p>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111]">
-          Trade Terms, Delivery &amp; Shopify Integration
+          Trade Terms, Delivery &amp; Wholesale Warranty
         </h1>
       </div>
 
@@ -79,41 +87,18 @@ const TradeInfo = () => {
       {activeTab === 'business' && (
         <div className="space-y-8 text-sm text-[#5C5B57] leading-relaxed">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-2">
-              <h2 className="text-base font-semibold text-[#111111]">01. Minimum Order &amp; Zero SKU MOQ</h2>
-              <p>
-                Our minimum wholesale purchase order is <strong className="text-[#111111]">$150 USD</strong> across
-                the entire catalog, with <strong className="text-[#111111]">zero minimum quantity per SKU</strong>.
-                Order 1 piece of 30 styles or 30 pieces of 1 hero bestseller.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-base font-semibold text-[#111111]">02. 18K PVD Waterproof Engineering</h2>
-              <p>
-                Every gold-toned model uses Physical Vapor Deposition (PVD) of real 18K gold molecularly bonded onto
-                316L surgical stainless steel—waterproof, sweat-proof, hypoallergenic, and nickel-free.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-base font-semibold text-[#111111]">03. Boutique Margin Structure</h2>
-              <p>
-                Standard wholesale prices range from $2.90 to $9.80 USD. Retail partners typically achieve 3.5x–4.5x
-                keystone margins ($18–$44 retail price points) with near-zero tarnish returns.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-base font-semibold text-[#111111]">04. Commercial Invoices &amp; VAT Support</h2>
-              <p>
-                All shipments include harmonized HS code documentation (7117.19) and optional VAT/EORI registration
-                numbers for smooth European, UK, US, and GCC customs clearance.
-              </p>
-            </div>
+            {termsBlocks.map((block, idx) => (
+              <div key={`${block.title}-${idx}`} className="space-y-2">
+                <h2 className="text-base font-semibold text-[#111111]">{block.title}</h2>
+                <p>{block.body}</p>
+              </div>
+            ))}
           </div>
 
           <div className="pt-4">
             <Link
               to="/catalog?tag=Bestseller"
-              className="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#B89348] text-white px-6 py-3.5 text-xs font-semibold tracking-wide transition-colors"
+              className="inline-flex items-center gap-2 bg-[#111111] hover-bg-brand-accent text-white px-6 py-3.5 text-xs font-semibold tracking-wide transition-colors"
             >
               <span>Browse Proven Bestsellers</span>
               <ArrowRight className="w-4 h-4" />
@@ -124,10 +109,7 @@ const TradeInfo = () => {
 
       {activeTab === 'shipping' && (
         <div className="space-y-6">
-          <p className="text-sm text-[#5C5B57] leading-relaxed max-w-2xl">
-            All stocked SKUs are inspected, individually pouched with SKU barcode labels, and dispatched within 24–48
-            business hours.
-          </p>
+          <p className="text-sm text-[#5C5B57] leading-relaxed max-w-2xl">{tradePages.shippingNote}</p>
           <div className="overflow-x-auto border border-[#E6E4DF]">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F7F6F3] border-b border-[#E6E4DF] text-[#111111]">
@@ -141,18 +123,22 @@ const TradeInfo = () => {
               <tbody className="divide-y divide-[#E6E4DF] text-[#5C5B57]">
                 <tr>
                   <td className="py-3.5 px-4 font-semibold text-[#111111]">Economy Tracked Air Mail</td>
-                  <td className="py-3.5 px-4">7–14 business days</td>
-                  <td className="py-3.5 px-4 font-mono tabular-nums text-[#111111]">$9.00 USD</td>
+                  <td className="py-3.5 px-4">{tradePages.economyTransit || '7–14 business days'}</td>
+                  <td className="py-3.5 px-4 font-mono tabular-nums text-[#111111]">
+                    ${Number(settings.economyShippingFee ?? 9).toFixed(2)} USD
+                  </td>
                   <td className="py-3.5 px-4 font-mono tabular-nums text-emerald-800 font-semibold">
-                    Free at $300+ USD
+                    Free at ${Number(settings.freeEconomyThreshold ?? 300).toFixed(0)}+ USD
                   </td>
                 </tr>
                 <tr>
                   <td className="py-3.5 px-4 font-semibold text-[#111111]">DHL / UPS Priority Express</td>
-                  <td className="py-3.5 px-4">3–5 business days</td>
-                  <td className="py-3.5 px-4 font-mono tabular-nums text-[#111111]">$29.00 USD</td>
+                  <td className="py-3.5 px-4">{tradePages.expressTransit || '3–5 business days'}</td>
+                  <td className="py-3.5 px-4 font-mono tabular-nums text-[#111111]">
+                    ${Number(settings.expressShippingFee ?? 29).toFixed(2)} USD
+                  </td>
                   <td className="py-3.5 px-4 font-mono tabular-nums text-emerald-800 font-semibold">
-                    Free at $600+ USD
+                    Free at ${Number(settings.freeExpressThreshold ?? 600).toFixed(0)}+ USD
                   </td>
                 </tr>
               </tbody>
@@ -163,41 +149,12 @@ const TradeInfo = () => {
 
       {activeTab === 'warranty' && (
         <div className="space-y-6 text-sm text-[#5C5B57] leading-relaxed max-w-3xl">
-          <h2 className="text-base font-semibold text-[#111111]">180-Day Wholesale Quality Guarantee</h2>
-          <p>
-            Every wholesale shipment passes a 3-stage quality assurance check prior to dispatch: ultrasonic cleaning,
-            clasp/hinge mechanical tension testing, and visual surface verification under studio lighting.
-          </p>
-          <p>
-            In the rare event that any unit arrives with a transit defect, missing stone, or mechanical clasp issue
-            within 180 days of delivery, share the SKU and a photo with your B2B account manager for an immediate credit
-            note or free replacement on your next dispatch.
-          </p>
-        </div>
-      )}
-
-      {activeTab === 'shopify' && (
-        <div className="space-y-6 text-sm text-[#5C5B57] leading-relaxed max-w-3xl">
-          <h2 className="text-base font-semibold text-[#111111]">1-Click Shopify Product CSV Automation</h2>
-          <p>
-            Every confirmed order in your{' '}
-            <Link to="/account" className="text-[#111111] font-semibold underline underline-offset-4">
-              Account Dashboard
-            </Link>{' '}
-            includes a <strong>Download Shopify CSV</strong> button. The generated file matches Shopify’s official
-            Product CSV schema out of the box:
-          </p>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>Open your Shopify Admin and navigate to Products → Import.</li>
-            <li>
-              Upload the downloaded <code className="font-mono text-xs text-[#111111]">shopify-import-GLZ-XXXX.csv</code>{' '}
-              file.
-            </li>
-            <li>
-              Each SKU automatically populates its URL handle, HTML specifications list, exact unit weight in grams,
-              purchased inventory quantity, wholesale cost per item, and a suggested 3.5x retail price.
-            </li>
-          </ol>
+          <h2 className="text-base font-semibold text-[#111111]">
+            {tradePages.warrantyTitle || '180-Day Wholesale Quality Guarantee'}
+          </h2>
+          {warrantyParagraphs.map((para, idx) => (
+            <p key={idx}>{para}</p>
+          ))}
         </div>
       )}
 
@@ -211,13 +168,13 @@ const TradeInfo = () => {
             </p>
             <div className="space-y-2 pt-2 text-xs">
               <p>
-                <strong className="text-[#111111]">WhatsApp Daily:</strong> +66 95 428 9100
+                <strong className="text-[#111111]">WhatsApp Daily:</strong> {settings.contactWhatsapp}
               </p>
               <p>
-                <strong className="text-[#111111]">Trade Email:</strong> b2b@glozzo.store
+                <strong className="text-[#111111]">Trade Email:</strong> {settings.contactEmail}
               </p>
               <p>
-                <strong className="text-[#111111]">Dispatch Hub:</strong> Bangkok International Free Trade Zone
+                <strong className="text-[#111111]">Dispatch Hub:</strong> {settings.dispatchHub}
               </p>
             </div>
           </div>
@@ -228,7 +185,7 @@ const TradeInfo = () => {
                 role="status"
                 className={`p-3.5 text-xs flex items-start gap-2 border ${
                   feedback.type === 'success'
-                    ? 'bg-[#F6F1E6] border-[#B89348]/60 text-[#111111]'
+                    ? 'bg-brand-accent-soft border-brand-accent/60 text-[#111111]'
                     : 'bg-red-50 border-red-200 text-red-800'
                 }`}
               >
@@ -289,7 +246,7 @@ const TradeInfo = () => {
                 >
                   <option value="Wholesale Account">Wholesale Account</option>
                   <option value="Assortment Planning">Assortment Planning</option>
-                  <option value="Shopify CSV Integration">Shopify CSV Integration</option>
+                  <option value="Custom Bulk Replenishment">Custom Bulk Replenishment</option>
                   <option value="Shipping & Customs">Shipping &amp; Customs</option>
                 </select>
               </div>
@@ -313,7 +270,7 @@ const TradeInfo = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="bg-[#111111] hover:bg-[#B89348] text-white px-6 py-3 text-xs font-semibold tracking-wide transition-colors disabled:opacity-50"
+              className="bg-[#111111] hover-bg-brand-accent text-white px-6 py-3 text-xs font-semibold tracking-wide transition-colors disabled:opacity-50"
             >
               {submitting ? 'Sending Message...' : 'Send Wholesale Inquiry'}
             </button>

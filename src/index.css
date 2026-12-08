@@ -1,14 +1,21 @@
 @import "tailwindcss";
 
+:root {
+  --font-display-active: "Cormorant Garamond", Georgia, serif;
+  --font-sans-active: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-accent: #B89348;
+  --color-accent-soft: #F6F1E6;
+}
+
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display-active);
+  --font-sans: var(--font-sans-active);
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --color-obsidian: #111111;
   --color-stone-canvas: #F7F6F3;
   --color-hairline: #E6E4DF;
-  --color-gold: #B89348;
-  --color-gold-soft: #F6F1E6;
+  --color-gold: var(--color-accent);
+  --color-gold-soft: var(--color-accent-soft);
   --color-muted: #5C5B57;
 }
 
@@ -18,7 +25,7 @@
   }
 
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-sans-active);
     color: #111111;
     background-color: #ffffff;
   }
@@ -28,13 +35,37 @@
   }
 
   :focus-visible {
-    outline: 2px solid #B89348;
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
 
 .font-display {
-  font-family: var(--font-display);
+  font-family: var(--font-display-active);
+}
+
+.text-brand-accent {
+  color: var(--color-accent);
+}
+
+.bg-brand-accent {
+  background-color: var(--color-accent);
+}
+
+.bg-brand-accent-soft {
+  background-color: var(--color-accent-soft);
+}
+
+.border-brand-accent {
+  border-color: var(--color-accent);
+}
+
+.hover-bg-brand-accent:hover {
+  background-color: var(--color-accent);
+}
+
+.hover-text-brand-accent:hover {
+  color: var(--color-accent);
 }
 
 .tabular-nums {

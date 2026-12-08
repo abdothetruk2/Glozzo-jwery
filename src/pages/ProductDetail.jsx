@@ -4,6 +4,7 @@ import { Lock, Plus, Minus, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { apiRequest } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import JewelryImage from '../components/JewelryImage.jsx';
 
@@ -13,6 +14,7 @@ const ProductDetail = () => {
   const { sku } = useParams();
   const { isAuthenticated, openAuthModal } = useAuth();
   const { getItemQuantity, updateQuantity, setIsCartOpen } = useCart();
+  const { settings } = useSiteSettings();
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
@@ -45,7 +47,7 @@ const ProductDetail = () => {
     return () => {
       active = false;
     };
-  }, [sku, isAuthenticated]);
+  }, [sku, isAuthenticated, settings.requireLoginForPrices]);
 
   if (loading) {
     return (
@@ -79,7 +81,7 @@ const ProductDetail = () => {
   }
 
   const qtyInCart = getItemQuantity(product.sku);
-  const priceUnlocked = isAuthenticated && !product.priceGated && typeof product.price === 'number';
+  const priceUnlocked = !product.priceGated && typeof product.price === 'number';
   const suggestedRetail = priceUnlocked ? (product.price * 3.5).toFixed(2) : null;
 
   return (
@@ -186,7 +188,9 @@ const ProductDetail = () => {
                       <strong className="font-mono text-[#111111]">${suggestedRetail}</strong>
                     </p>
                   </div>
-                  <p className="text-xs text-[#5C5B57]">Zero SKU MOQ · $150 order min</p>
+                  <p className="text-xs text-[#5C5B57] tabular-nums">
+                    Zero SKU MOQ · ${Number(settings.minOrderUsd ?? 150).toFixed(0)} order min
+                  </p>
                 </div>
 
                 <div>

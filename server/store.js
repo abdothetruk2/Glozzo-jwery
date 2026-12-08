@@ -27,12 +27,150 @@ export const DEFAULT_SITE_SETTINGS = {
   pageTitle: 'GLOZZO — Wholesale Stainless Steel Jewelry B2B',
   metaDescription:
     'Direct B2B wholesale portal for waterproof 18K PVD gold-plated 316L surgical stainless steel jewelry with gated trade pricing and zero SKU MOQ.',
+  footerDescription:
+    'Direct B2B wholesale supplier of waterproof 18K PVD gold-plated 316L surgical stainless steel jewelry for boutiques and retail brands worldwide.',
   heroHeadline: 'Waterproof 18K PVD Gold & 316L Steel Jewelry for Retail Buyers.',
   heroSubheadline:
     'Minimalist European silhouettes engineered for independent boutiques and online stores. Vacuum-bonded 18K gold over surgical stainless steel, zero minimum quantity per SKU, and a $150 USD order minimum.',
   contactEmail: 'b2b@glozzo.store',
   contactWhatsapp: '+66 95 428 9100',
+  dispatchHub: 'Bangkok International Free Trade Zone',
+
+  logoUrl: '',
+  heroImageUrl: IMG_HERO,
+  categoryImages: {
+    Bracelets: IMG_BANGLE,
+    Necklaces: IMG_NECKLACE,
+    Earrings: IMG_EARRING,
+    Rings: IMG_RING,
+  },
+
+  accentColor: '#B89348',
+  accentSoftColor: '#F6F1E6',
+  fontPreset: 'editorial',
+
+  announcementBar: {
+    enabled: false,
+    text: 'Direct Factory Wholesale — Free Express Courier on Orders $600+ USD',
+    linkLabel: 'Explore Bestsellers',
+    linkUrl: '/catalog?tag=Bestseller',
+  },
+  sections: {
+    showHeroMetrics: true,
+    showBestsellers: true,
+    showCategories: true,
+    showCraftsmanship: true,
+  },
+
+  headerNav: [
+    { label: 'Catalog', url: '/catalog' },
+    { label: 'Bestsellers', url: '/catalog?tag=Bestseller' },
+    { label: "Men's Steel", url: "/catalog/Men's%20Jewelry" },
+    { label: 'Trade Info', url: '/info' },
+  ],
+  footerLinks: [
+    { label: 'Worldwide Delivery Rates', url: '/info?tab=shipping' },
+    { label: '180-Day Wholesale Warranty', url: '/info?tab=warranty' },
+    { label: 'Contact Wholesale Desk', url: '/info?tab=contacts' },
+  ],
+
+  requireLoginForPrices: true,
+  minOrderUsd: 150,
+  economyShippingFee: 9,
+  freeEconomyThreshold: 300,
+  expressShippingFee: 29,
+  freeExpressThreshold: 600,
+
+  categories: [
+    'Bracelets',
+    'Necklaces',
+    'Earrings',
+    'Rings',
+    'Charms',
+    'Ear Cuffs',
+    'Brooches',
+    'Anklets',
+    "Men's Jewelry",
+  ],
+  collections: ['Intensity', 'Bangles', 'Ear Stack', 'Prime Code', 'Crystallic', 'Dopamine', 'Charm Bar'],
+  badges: ['Bestseller', 'New', 'Sale'],
+
+  tradePages: {
+    termsBlocks: [
+      {
+        title: '01. Minimum Order & Zero SKU MOQ',
+        body: 'Our minimum wholesale purchase order is $150 USD across the entire catalog, with zero minimum quantity per SKU. Order 1 piece of 30 styles or 30 pieces of 1 hero bestseller.',
+      },
+      {
+        title: '02. 18K PVD Waterproof Engineering',
+        body: 'Every gold-toned model uses Physical Vapor Deposition (PVD) of real 18K gold molecularly bonded onto 316L surgical stainless steel—waterproof, sweat-proof, hypoallergenic, and nickel-free.',
+      },
+      {
+        title: '03. Boutique Margin Structure',
+        body: 'Standard wholesale prices range from $2.90 to $9.80 USD. Retail partners typically achieve 3.5x–4.5x keystone margins ($18–$44 retail price points) with near-zero tarnish returns.',
+      },
+      {
+        title: '04. Commercial Invoices & VAT Support',
+        body: 'All shipments include harmonized HS code documentation (7117.19) and optional VAT/EORI registration numbers for smooth European, UK, US, and GCC customs clearance.',
+      },
+    ],
+    shippingNote:
+      'All stocked SKUs are inspected, individually pouched with SKU barcode labels, and dispatched within 24–48 business hours.',
+    economyTransit: '7–14 business days',
+    expressTransit: '3–5 business days',
+    warrantyTitle: '180-Day Wholesale Quality Guarantee',
+    warrantyBody:
+      'Every wholesale shipment passes a 3-stage quality assurance check prior to dispatch: ultrasonic cleaning, clasp/hinge mechanical tension testing, and visual surface verification under studio lighting.\n\nIn the rare event that any unit arrives with a transit defect, missing stone, or mechanical clasp issue within 180 days of delivery, share the SKU and a photo with your B2B account manager for an immediate credit note or free replacement on your next dispatch.',
+  },
+
+  maintenanceMode: {
+    enabled: false,
+    headline: 'Scheduled Storefront Maintenance',
+    message:
+      'We are updating our wholesale catalog and seasonal inventory. Existing orders continue dispatching normally—please check back shortly or contact our wholesale trade desk directly.',
+  },
 };
+
+export function mergeSiteSettings(saved = {}) {
+  const s = saved && typeof saved === 'object' ? saved : {};
+  return {
+    ...DEFAULT_SITE_SETTINGS,
+    ...s,
+    categoryImages: {
+      ...DEFAULT_SITE_SETTINGS.categoryImages,
+      ...(s.categoryImages && typeof s.categoryImages === 'object' ? s.categoryImages : {}),
+    },
+    announcementBar: {
+      ...DEFAULT_SITE_SETTINGS.announcementBar,
+      ...(s.announcementBar && typeof s.announcementBar === 'object' ? s.announcementBar : {}),
+    },
+    sections: {
+      ...DEFAULT_SITE_SETTINGS.sections,
+      ...(s.sections && typeof s.sections === 'object' ? s.sections : {}),
+    },
+    headerNav:
+      Array.isArray(s.headerNav) && s.headerNav.length > 0 ? s.headerNav : DEFAULT_SITE_SETTINGS.headerNav,
+    footerLinks:
+      Array.isArray(s.footerLinks) && s.footerLinks.length > 0 ? s.footerLinks : DEFAULT_SITE_SETTINGS.footerLinks,
+    categories:
+      Array.isArray(s.categories) && s.categories.length > 0 ? s.categories : DEFAULT_SITE_SETTINGS.categories,
+    collections:
+      Array.isArray(s.collections) && s.collections.length > 0 ? s.collections : DEFAULT_SITE_SETTINGS.collections,
+    badges: Array.isArray(s.badges) && s.badges.length > 0 ? s.badges : DEFAULT_SITE_SETTINGS.badges,
+    tradePages: {
+      ...DEFAULT_SITE_SETTINGS.tradePages,
+      ...(s.tradePages && typeof s.tradePages === 'object' ? s.tradePages : {}),
+      termsBlocks:
+        Array.isArray(s.tradePages?.termsBlocks) && s.tradePages.termsBlocks.length > 0
+          ? s.tradePages.termsBlocks
+          : DEFAULT_SITE_SETTINGS.tradePages.termsBlocks,
+    },
+    maintenanceMode: {
+      ...DEFAULT_SITE_SETTINGS.maintenanceMode,
+      ...(s.maintenanceMode && typeof s.maintenanceMode === 'object' ? s.maintenanceMode : {}),
+    },
+  };
+}
 
 const BASE_COATING = 'PVD 18K Real Gold (Waterproof, Hypoallergenic, Nickel-Free)';
 const BASE_METAL = '316L Surgical Stainless Steel';
@@ -51,6 +189,7 @@ function createInitialSeedData() {
     country: 'United Kingdom',
     vatId: 'GB99482104',
     isWholesaleApproved: true,
+    status: 'active',
     createdAt: '2026-09-14T10:15:00.000Z',
   };
 
@@ -484,6 +623,8 @@ function createInitialSeedData() {
         email: 'buyer@glozzo.store',
         topic: 'Assortment Planning',
         message: 'Interested in Q1 Ear Stack restock availability.',
+        status: 'New',
+        adminNotes: '',
         createdAt: now,
       },
     ],
@@ -505,14 +646,21 @@ function ensureStoreLoaded() {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.products) && parsed.products.length > 0 && Array.isArray(parsed.users)) {
-        // Backfill newly added siteSettings & adminAuth on existing stores
-        parsed.siteSettings = {
-          ...DEFAULT_SITE_SETTINGS,
-          ...(parsed.siteSettings || {}),
-        };
+        // Backfill newly added siteSettings, adminAuth, buyer status & inquiry workflow fields
+        parsed.siteSettings = mergeSiteSettings(parsed.siteSettings);
         if (!parsed.adminAuth || typeof parsed.adminAuth !== 'object') {
           parsed.adminAuth = { passwordHash: null, claimedAt: null };
         }
+        parsed.users = parsed.users.map((u) => ({
+          ...u,
+          status: u.status === 'suspended' ? 'suspended' : 'active',
+          isWholesaleApproved: u.isWholesaleApproved !== false,
+        }));
+        parsed.inquiries = (Array.isArray(parsed.inquiries) ? parsed.inquiries : []).map((inq) => ({
+          ...inq,
+          status: inq.status || 'New',
+          adminNotes: typeof inq.adminNotes === 'string' ? inq.adminNotes : '',
+        }));
         memoryStore = parsed;
         return memoryStore;
       }

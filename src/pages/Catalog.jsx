@@ -3,6 +3,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { RotateCcw, Lock, Search, X } from 'lucide-react';
 import { apiRequest } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 
 const EMPTY_FACETS = {
@@ -17,6 +18,8 @@ const Catalog = () => {
   const { category: routeCategory } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, openAuthModal } = useAuth();
+  const { settings } = useSiteSettings();
+  const pricesVisible = isAuthenticated || !settings.requireLoginForPrices;
 
   const [products, setProducts] = useState([]);
   const [facets, setFacets] = useState(EMPTY_FACETS);
@@ -66,7 +69,7 @@ const Catalog = () => {
     return () => {
       active = false;
     };
-  }, [decodedCategory, searchParams, isAuthenticated]);
+  }, [decodedCategory, searchParams, isAuthenticated, settings.requireLoginForPrices]);
 
   const toggleMultiParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -118,11 +121,11 @@ const Catalog = () => {
             </p>
           </div>
 
-          {!isAuthenticated && (
+          {!pricesVisible && (
             <button
               type="button"
               onClick={() => openAuthModal('login')}
-              className="bg-[#F6F1E6] hover:bg-[#B89348] hover:text-white text-[#111111] border border-[#B89348]/60 px-4 py-2.5 text-xs font-semibold tracking-wide transition-colors inline-flex items-center gap-2 self-start md:self-auto whitespace-nowrap"
+              className="bg-brand-accent-soft hover-bg-brand-accent hover:text-white text-[#111111] border border-brand-accent/60 px-4 py-2.5 text-xs font-semibold tracking-wide transition-colors inline-flex items-center gap-2 self-start md:self-auto whitespace-nowrap"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>Sign in to unlock wholesale prices</span>
@@ -180,8 +183,8 @@ const Catalog = () => {
             >
               <option value="bestsellers">Bestsellers</option>
               <option value="newest">Newest Arrivals</option>
-              {isAuthenticated && <option value="price_asc">Wholesale Price: Low to High</option>}
-              {isAuthenticated && <option value="price_desc">Wholesale Price: High to Low</option>}
+              {pricesVisible && <option value="price_asc">Wholesale Price: Low to High</option>}
+              {pricesVisible && <option value="price_desc">Wholesale Price: High to Low</option>}
             </select>
           </div>
         </div>
@@ -237,7 +240,7 @@ const Catalog = () => {
           <div className="border-t border-[#E6E4DF] pt-5">
             <h2 className="font-semibold text-[#111111] mb-2.5">Highlights</h2>
             <div className="space-y-2">
-              {['Bestseller', 'New', 'Sale'].map((tag) => (
+              {(settings.badges || ['Bestseller', 'New', 'Sale']).map((tag) => (
                 <label
                   key={tag}
                   className="flex items-center justify-between cursor-pointer text-[#5C5B57] hover:text-[#111111]"

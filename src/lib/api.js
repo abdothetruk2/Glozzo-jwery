@@ -1,5 +1,6 @@
-// In-memory Bearer token holder (never persisted to localStorage or sessionStorage)
+// In-memory Bearer token holders (never persisted to localStorage or sessionStorage)
 let inMemoryToken = null;
+let inMemoryAdminToken = null;
 
 export function setApiAuthToken(token) {
   inMemoryToken = token;
@@ -9,6 +10,14 @@ export function getApiAuthToken() {
   return inMemoryToken;
 }
 
+export function setAdminAuthToken(token) {
+  inMemoryAdminToken = token;
+}
+
+export function getAdminAuthToken() {
+  return inMemoryAdminToken;
+}
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -16,13 +25,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(path, options = {}) {
+async function performRequest(path, options = {}, token = null) {
   const headers = new Headers(options.headers);
-  if (!headers.has('Content-Type') && options.body) {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (!isFormData && !headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }
-  if (inMemoryToken) {
-    headers.set('Authorization', `Bearer ${inMemoryToken}`);
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   const response = await fetch(`/api${path}`, {
@@ -46,14 +56,29 @@ export async function apiRequest(path, options = {}) {
   return await response.json();
 }
 
-export async function apiDownloadBlob(path) {
+export async function apiRequest(path, options = {}) {
+  return await performRequest(path, options, inMemoryToken);
+}
+
+export async function adminRequest(path, options = {}) {
+  return await performRequest(path, options, inMemoryAdminToken);
+}
+
+export async function adminDownloadBlob(path) {
   const headers = new Headers();
-  if (inMemoryToken) {
-    headers.set('Authorization', `Bearer ${inMemoryToken}`);
+  if (inMemoryAdminToken) {
+    headers.set('Authorization', `Bearer ${inMemoryAdminToken}`);
   }
   const response = await fetch(`/api${path}`, { headers });
   if (!response.ok) {
-    throw new ApiError('Failed to download file.', response.status);
+    let message = 'Failed to download file.';
+    try {
+      const errBody = await response.json();
+      if (typeof errBody?.message === 'string') message = errBody.message;
+    } catch {
+      // Ignore JSON parse errors
+    }
+    throw new ApiError(message, response.status);
   }
   return await response.blob();
 }

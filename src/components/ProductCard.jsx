@@ -59,13 +59,13 @@ const ProductCard = ({ product }) => {
       </div>
 
       <div className="px-4 pb-4 pt-3 border-t border-[#E6E4DF]">
-        {!isAuthenticated || product.priceGated || typeof product.price !== 'number' ? (
+        {product.priceGated || typeof product.price !== 'number' ? (
           <button
             type="button"
             onClick={() => openAuthModal('login')}
             className="w-full bg-[#F7F6F3] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#E6E4DF] hover:border-[#111111] py-2.5 px-3 text-xs font-semibold tracking-wide transition-colors flex items-center justify-center gap-2"
           >
-            <Lock className="w-3.5 h-3.5 text-[#B89348]" />
+            <Lock className="w-3.5 h-3.5 text-brand-accent" />
             <span>Sign in to view price</span>
           </button>
         ) : (
@@ -89,7 +89,7 @@ const ProductCard = ({ product }) => {
                 type="button"
                 onClick={() => updateQuantity(product, 1)}
                 disabled={product.stockCount < 1}
-                className="bg-[#111111] hover:bg-[#B89348] text-white px-4 py-2 text-xs font-semibold tracking-wide transition-colors flex items-center gap-1.5 disabled:opacity-40 whitespace-nowrap shrink-0"
+                className="bg-[#111111] hover-bg-brand-accent text-white px-4 py-2 text-xs font-semibold tracking-wide transition-colors flex items-center gap-1.5 disabled:opacity-40 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Download, Lock, LogOut, CheckCircle2, FileSpreadsheet } from 'lucide-react';
-import { apiDownloadBlob, apiRequest } from '../lib/api.js';
+import { Lock, LogOut, CheckCircle2, Package } from 'lucide-react';
+import { apiRequest } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import JewelryImage from '../components/JewelryImage.jsx';
 
@@ -10,7 +10,6 @@ const Account = () => {
   const [searchParams] = useSearchParams();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [exportingOrderId, setExportingOrderId] = useState(null);
   const [error, setError] = useState('');
 
   const orderSuccessNumber = searchParams.get('orderSuccess');
@@ -39,33 +38,13 @@ const Account = () => {
     };
   }, [isAuthenticated]);
 
-  const handleExportShopifyCsv = async (orderId, orderNumber) => {
-    setExportingOrderId(orderId);
-    setError('');
-    try {
-      const blob = await apiDownloadBlob(`/orders/${encodeURIComponent(orderId)}/shopify-csv`);
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `shopify-import-${orderNumber}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to export Shopify CSV.');
-    } finally {
-      setExportingOrderId(null);
-    }
-  };
-
   if (!isAuthenticated || !user) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-5">
         <Lock className="w-7 h-7 text-[#B89348] mx-auto" />
         <h1 className="font-display text-3xl font-semibold text-[#111111]">Wholesale Account Portal</h1>
         <p className="text-sm text-[#5C5B57]">
-          Sign in to access your order history, commercial invoices, tracking numbers, and 1-Click Shopify CSV exports.
+          Sign in to access your order history, commercial invoice details, and live dispatch tracking numbers.
         </p>
         <button
           type="button"
@@ -109,8 +88,7 @@ const Account = () => {
                 Order #{orderSuccessNumber} Confirmed — Preparing QA Inspection &amp; Dispatch
               </p>
               <p className="text-xs text-[#5C5B57] mt-1">
-                Your wholesale purchase order has been logged. You can download your Shopify-ready product import CSV
-                immediately below.
+                Your wholesale purchase order has been logged. Track your fulfillment status and courier updates below.
               </p>
             </div>
           </div>
@@ -128,8 +106,7 @@ const Account = () => {
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111111]">Wholesale Order History</h2>
             <p className="text-xs text-[#5C5B57] mt-1">
-              Export any order directly into Shopify with pre-filled SKUs, descriptions, grams, inventory, and 3.5x
-              retail pricing.
+              Review itemized wholesale purchase orders, 3-stage QA dispatch status, and courier tracking codes.
             </p>
           </div>
           <Link
@@ -148,7 +125,7 @@ const Account = () => {
           </div>
         ) : orders.length === 0 ? (
           <div className="border border-[#E6E4DF] bg-[#F7F6F3] p-12 text-center space-y-4">
-            <FileSpreadsheet className="w-6 h-6 text-[#B89348] mx-auto" />
+            <Package className="w-6 h-6 text-[#B89348] mx-auto" />
             <p className="text-sm font-semibold text-[#111111]">No wholesale orders placed yet.</p>
             <Link
               to="/catalog?tag=Bestseller"
@@ -194,16 +171,6 @@ const Account = () => {
                         </span>
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      disabled={exportingOrderId === order.id}
-                      onClick={() => handleExportShopifyCsv(order.id, order.orderNumber)}
-                      className="bg-[#111111] hover:bg-[#B89348] text-white px-4 py-2.5 text-xs font-semibold tracking-wide transition-colors inline-flex items-center gap-2 self-start md:self-auto whitespace-nowrap disabled:opacity-50"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>{exportingOrderId === order.id ? 'Generating CSV...' : 'Download Shopify CSV'}</span>
-                    </button>
                   </div>
 
                   <div className="p-6 divide-y divide-[#E6E4DF]">

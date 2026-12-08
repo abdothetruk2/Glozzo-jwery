@@ -1,22 +1,28 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from 'react';
 import { useAuth } from './AuthContext.jsx';
+import { useSiteSettings } from './SiteSettingsContext.jsx';
 
 export const MIN_WHOLESALE_ORDER = 150;
-export const FREE_ECONOMY_THRESHOLD = 300;
-export const FREE_EXPRESS_THRESHOLD = 600;
 
 const CartContext = createContext(null);
 
 export const CartProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
+  const { settings } = useSiteSettings();
   const [items, setItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  const minOrderUsd = Number(settings.minOrderUsd ?? 150);
+  const economyShippingFee = Number(settings.economyShippingFee ?? 9);
+  const freeEconomyThreshold = Number(settings.freeEconomyThreshold ?? 300);
+  const expressShippingFee = Number(settings.expressShippingFee ?? 29);
+  const freeExpressThreshold = Number(settings.freeExpressThreshold ?? 600);
+
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated && settings.requireLoginForPrices) {
       setItems([]);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, settings.requireLoginForPrices]);
 
   const getItemQuantity = useCallback(
     (sku) => {
@@ -77,22 +83,29 @@ export const CartProvider = ({ children }) => {
     const totalSkus = items.length;
     const subtotal = Number(items.reduce((acc, item) => acc + item.price * item.quantity, 0).toFixed(2));
 
-    const isMinOrderMet = subtotal >= MIN_WHOLESALE_ORDER;
-    const amountToMinOrder = Math.max(0, Number((MIN_WHOLESALE_ORDER - subtotal).toFixed(2)));
-    const minOrderProgress = Math.min(100, (subtotal / MIN_WHOLESALE_ORDER) * 100);
+    const isMinOrderMet = subtotal >= minOrderUsd;
+    const amountToMinOrder = Math.max(0, Number((minOrderUsd - subtotal).toFixed(2)));
+    const minOrderProgress = minOrderUsd > 0 ? Math.min(100, (subtotal / minOrderUsd) * 100) : 100;
 
-    const economyFee = subtotal >= FREE_ECONOMY_THRESHOLD ? 0 : 9;
-    const amountToFreeEconomy = Math.max(0, Number((FREE_ECONOMY_THRESHOLD - subtotal).toFixed(2)));
-    const economyProgress = Math.min(100, (subtotal / FREE_ECONOMY_THRESHOLD) * 100);
+    const economyFee = subtotal >= freeEconomyThreshold ? 0 : economyShippingFee;
+    const amountToFreeEconomy = Math.max(0, Number((freeEconomyThreshold - subtotal).toFixed(2)));
+    const economyProgress =
+      freeEconomyThreshold > 0 ? Math.min(100, (subtotal / freeEconomyThreshold) * 100) : 100;
 
-    const expressFee = subtotal >= FREE_EXPRESS_THRESHOLD ? 0 : 29;
-    const amountToFreeExpress = Math.max(0, Number((FREE_EXPRESS_THRESHOLD - subtotal).toFixed(2)));
-    const expressProgress = Math.min(100, (subtotal / FREE_EXPRESS_THRESHOLD) * 100);
+    const expressFee = subtotal >= freeExpressThreshold ? 0 : expressShippingFee;
+    const amountToFreeExpress = Math.max(0, Number((freeExpressThreshold - subtotal).toFixed(2)));
+    const expressProgress =
+      freeExpressThreshold > 0 ? Math.min(100, (subtotal / freeExpressThreshold) * 100) : 100;
 
     return {
       totalUnits,
       totalSkus,
       subtotal,
+      minOrderUsd,
+      economyShippingFee,
+      freeEconomyThreshold,
+      expressShippingFee,
+      freeExpressThreshold,
       isMinOrderMet,
       amountToMinOrder,
       minOrderProgress,
@@ -103,7 +116,14 @@ export const CartProvider = ({ children }) => {
       amountToFreeExpress,
       expressProgress,
     };
-  }, [items]);
+  }, [
+    items,
+    minOrderUsd,
+    economyShippingFee,
+    freeEconomyThreshold,
+    expressShippingFee,
+    freeExpressThreshold,
+  ]);
 
   return (
     <CartContext.Provider
